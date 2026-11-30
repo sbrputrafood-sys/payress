@@ -973,18 +973,18 @@
 
                 <!-- Pilihan 2: Kertas 80mm -->
                 <button type="button" onclick="eksekusiCetakBluetooth('80mm')"
-				  class="w-full p-3 rounded-xl border-2 border-stone-200 hover:border-[#ba5d4f] hover:bg-stone-50 text-left flex items-center justify-between gap-2 transition group">
+				  class="w-full p-3 rounded-xl border-2 border-stone-200 dark:border-slate-600 hover:border-[#ba5d4f] hover:bg-stone-50 dark:hover:bg-slate-700/60 text-left flex items-center justify-between gap-2 transition group">
 				  <div>
-					<div class="font-bold text-sm text-stone-900 group-hover:text-[#ba5d4f] flex items-center gap-1.5">
+					<div class="font-bold text-sm text-stone-900 dark:text-slate-100 group-hover:text-[#ba5d4f] flex items-center gap-1.5">
 					  <span>2. Kertas 80mm</span>
-					  <span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-extrabold">
+					  <span class="inline-flex items-center gap-0.5 text-[10px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-extrabold">
 						<i data-feather="scissors" class="w-3 h-3"></i> Auto-Cut
 					  </span>
 					</div>
-					<div class="text-[11px] text-stone-500">Lebar penuh 48 karakter pada printer 80mm</div>
+					<div class="text-[11px] text-stone-500 dark:text-slate-400">Lebar penuh 48 karakter pada printer 80mm</div>
 				  </div>
 				  <span
-					class="px-2.5 py-1 rounded-lg bg-stone-900 text-white text-xs font-bold shrink-0 flex items-center gap-1">
+					class="px-2.5 py-1 rounded-lg bg-stone-900 dark:bg-slate-700 text-white text-xs font-bold shrink-0 flex items-center gap-1">
 					<i data-feather="printer" class="w-3.5 h-3.5"></i>
 					<span>80mm</span>
 				  </span>
@@ -1025,7 +1025,7 @@
                                 class="w-6 h-6 rounded bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-600 font-bold text-amber-900 dark:text-amber-300 flex items-center justify-center hover:bg-amber-100 dark:hover:bg-amber-900/40">
                                 <i data-feather="minus" class="w-3 h-3"></i>
                             </button>
-                            <input id="inputAdminOffset" type="number" min="0" max="30" value="15"
+                            <input id="inputAdminOffset" type="number" min="0" max="16" value="15"
                                 onchange="simpanPengaturanPrinter()"
                                 class="w-12 py-0.5 text-center font-mono font-bold bg-white dark:bg-slate-800 border border-amber-300 dark:border-amber-600 rounded text-xs text-gray-900 dark:text-white" />
                             <button type="button" onclick="adjustAdminOffset(1)"
@@ -2221,7 +2221,7 @@
                     </button>
                 </div>
                 <div class="hidden sm:flex items-center gap-2 text-[11px] text-gray-500 dark:text-slate-400">
-                    <i data-feather="shield-check" class="w-3.5 h-3.5 text-emerald-500"></i>
+                    <i data-feather="shield" class="w-3.5 h-3.5 text-emerald-500"></i>
                     <span>Terenkapsulasi JSON Resmi SBR</span>
                 </div>
             </div>
@@ -2507,7 +2507,7 @@
                             class="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-900/40 flex items-start gap-3">
                             <div
                                 class="p-2 rounded-xl bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 shrink-0">
-                                <i data-feather="shield-alert" class="w-5 h-5"></i>
+                                <i data-feather="alert-triangle" class="w-5 h-5"></i>
                             </div>
                             <div class="text-xs text-rose-900 dark:text-rose-200 space-y-1">
                                 <div class="flex items-center gap-2">
@@ -2633,7 +2633,7 @@
                                 <div class="flex items-center justify-between">
                                     <span
                                         class="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                                        <i data-feather="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i> Master
+                                        <i data-feather="shield" class="w-3.5 h-3.5 text-emerald-600"></i> Master
                                         Data yang Aman & Tersimpan:
                                     </span>
                                     <span
@@ -3044,7 +3044,59 @@
     <!-- SCRIPT LOGIKA -->
     <script>
         feather.replace();
-        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(angka).replace(/\u00A0/g, ' ');
+        const formatRupiah = (angka) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(Math.round(Number(angka) || 0)).replace(/\u00A0/g, ' ');
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function parseLocalDate(dateStr) {
+            if (!dateStr) return null;
+            const m = String(dateStr).match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            const d = new Date(dateStr);
+            return isNaN(d.getTime()) ? null : d;
+        }
+
+        function getTransaksiKasbonManualTotal(trx) {
+            if (!trx) return 0;
+            let total = 0;
+            if (trx.detail_kasbon_manual) {
+                try {
+                    const parsed = typeof trx.detail_kasbon_manual === 'string'
+                        ? JSON.parse(trx.detail_kasbon_manual)
+                        : trx.detail_kasbon_manual;
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(item => {
+                            const nom = Number(item.nominal) || 0;
+                            if (nom > 0) total += nom;
+                        });
+                    }
+                } catch (e) { }
+            }
+            if (total === 0) {
+                const km = Number(trx.kasbon_manual) || 0;
+                if (km > 0) return km;
+                const diff = Math.round((Number(trx.total_setoran) || 0) - Math.abs(Number(trx.total_kasbon_bahan) || 0) - (Number(trx.net_pembayaran) || 0));
+                if (diff > 0) total = diff;
+            }
+            return total;
+        }
+
+        async function fetchAllPaginated(buildQuery, step = 1000) {
+            let all = [];
+            let from = 0;
+            while (true) {
+                const { data, error } = await buildQuery().range(from, from + step - 1);
+                if (error) return { data: null, error };
+                if (!data || data.length === 0) break;
+                all = all.concat(data);
+                if (data.length < step) break;
+                from += step;
+            }
+            return { data: all, error: null };
+        }
 
         // --- SISTEM KOTRETAN QTY CEPAT ---
         let activeQtyInput = null;
@@ -3222,16 +3274,16 @@
         }
 
         function formatTanggalID(dateStr) {
-            if (!dateStr) return '-';
-            const d = new Date(dateStr);
+            const d = parseLocalDate(dateStr);
+            if (!d) return '-';
             const day = String(d.getDate()).padStart(2, '0');
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
             return `${day}/${months[d.getMonth()]}/${String(d.getFullYear()).slice(-2)}`;
         }
 
         function formatHariTanggalID(dateStr) {
-            if (!dateStr) return '-';
-            const d = new Date(dateStr);
+            const d = parseLocalDate(dateStr);
+            if (!d) return '-';
             const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
             const day = String(d.getDate()).padStart(2, '0');
             const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -3239,8 +3291,8 @@
         }
 
         function formatTanggalSingkatID(dateStr) {
-            if (!dateStr) return '-';
-            const d = new Date(dateStr);
+            const d = parseLocalDate(dateStr);
+            if (!d) return '-';
             const days = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
             const dayName = days[d.getDay()];
             const day = String(d.getDate()).padStart(2, '0');
@@ -3295,7 +3347,7 @@
 
             if (specialCount > 0) {
                 badgesHtml += `
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-700/60 shadow-2xs" title="${specialCount} item harga khusus aktif untuk ${namaReseller}">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-700/60 shadow-2xs" title="${specialCount} item harga khusus aktif untuk ${escapeHtml(namaReseller)}">
                         <i data-feather="tag" class="w-3 h-3 text-amber-500"></i>
                         <span>${specialCount} Harga Khusus</span>
                     </span>
@@ -3338,7 +3390,7 @@
             }
 
             toast.className = `${colorClass} ${extraClass} text-white px-4 py-3 rounded-lg shadow-xl transform transition-all duration-300 translate-y-10 opacity-0 flex items-center gap-2.5 text-xs font-bold tracking-wide pointer-events-auto`;
-            toast.innerHTML = `<i data-feather="${icon}" class="w-4 h-4"></i> ${message}`;
+            toast.innerHTML = `<i data-feather="${icon}" class="w-4 h-4 shrink-0"></i> <span>${escapeHtml(message)}</span>`;
             container.appendChild(toast); feather.replace();
 
             setTimeout(() => { toast.classList.remove('translate-y-10', 'opacity-0'); }, 10);
@@ -3363,6 +3415,8 @@
         let lastUpdatedTrxId = null;
         let currentDraftIds = [];
         let currentKasbonDraftIds = [];
+        let initialEditDraftIds = [];
+        let initialEditKasbonDraftIds = [];
         let currentViewTrxId = null;
 
         let tempTarikData = [];
@@ -3380,6 +3434,8 @@
                     supabaseClient.from('buku_harian').select('*', { count: 'exact', head: true }).eq('is_paid', false).eq('status', 'pending'),
                     supabaseClient.from('kasbon_harian').select('*', { count: 'exact', head: true }).eq('is_paid', false).eq('status', 'pending')
                 ]);
+                if (resBuku.error) console.warn("Error cek pending buku_harian:", resBuku.error);
+                if (resKasbon.error) console.warn("Error cek pending kasbon_harian:", resKasbon.error);
 
                 const totalPending = (resBuku.count || 0) + (resKasbon.count || 0);
                 const badgeMenu = document.getElementById('notif-pending-menu');
@@ -3387,7 +3443,7 @@
 
                 if (totalPending > 0) {
                     if (badgeMenu) { badgeMenu.classList.remove('hidden'); badgeMenu.innerText = totalPending + ' Pending'; }
-                    if (badgeNav) badgeNav.classList.add('hidden');
+                    if (badgeNav) badgeNav.classList.remove('hidden');
                 } else {
                     if (badgeMenu) badgeMenu.classList.add('hidden');
                     if (badgeNav) badgeNav.classList.add('hidden');
@@ -3419,46 +3475,57 @@
         async function loadMasterData() {
             try {
                 const [resellersData, barangData, hargaKhususData] = await Promise.all([
-                    supabaseClient.from('reseller').select('*'),
-                    supabaseClient.from('barang').select('*'),
-                    supabaseClient.from('harga_khusus').select('*')
+                    fetchAllPaginated(() => supabaseClient.from('reseller').select('*').order('id', { ascending: true })),
+                    fetchAllPaginated(() => supabaseClient.from('barang').select('*').order('id', { ascending: true })),
+                    fetchAllPaginated(() => supabaseClient.from('harga_khusus').select('*').order('id', { ascending: true }))
                 ]);
 
                 if (resellersData.error) throw resellersData.error;
                 if (barangData.error) throw barangData.error;
                 if (hargaKhususData.error) throw hargaKhususData.error;
 
-                masterData.resellers = resellersData.data
-                    .sort((a, b) => a.nama_reseller.localeCompare(b.nama_reseller))
+                masterData.resellers = (resellersData.data || [])
+                    .sort((a, b) => (a.nama_reseller || '').localeCompare(b.nama_reseller || ''))
                     .map(r => ({ id: r.id, nama: r.nama_reseller }));
 
                 masterData.barangJadi = []; masterData.bahanBaku = []; masterData.hargaDefault = {}; masterData.hargaKhusus = {};
-                masterData.rawHargaKhusus = hargaKhususData.data;
+                masterData.rawHargaKhusus = hargaKhususData.data || [];
 
-                barangData.data.forEach(b => {
+                (barangData.data || []).forEach(b => {
                     masterData.hargaDefault[b.id] = b.harga_default;
                     if (b.tipe === 'jadi') masterData.barangJadi.push({ id: b.id, nama: b.nama_barang });
                     else masterData.bahanBaku.push({ id: b.id, nama: b.nama_barang });
                 });
-                hargaKhususData.data.forEach(hk => { masterData.hargaKhusus[`${hk.reseller_id}_${hk.barang_id}`] = hk.harga; });
+                (hargaKhususData.data || []).forEach(hk => { masterData.hargaKhusus[`${hk.reseller_id}_${hk.barang_id}`] = hk.harga; });
 
                 const statusConn = document.getElementById('status-connection');
-                statusConn.classList.replace('bg-yellow-50', 'bg-green-50');
-                statusConn.classList.replace('border-yellow-100', 'border-green-100');
-                if (statusConn.querySelector('.animate-ping')) statusConn.querySelector('.animate-ping').classList.replace('bg-yellow-400', 'bg-green-400');
-                if (statusConn.querySelector('.relative.inline-flex')) statusConn.querySelector('.relative.inline-flex').classList.replace('bg-yellow-500', 'bg-green-500');
+                statusConn.classList.remove('bg-yellow-50', 'bg-red-50', 'border-yellow-100', 'border-red-100');
+                statusConn.classList.add('bg-green-50', 'border-green-100');
+                const pingEl = statusConn.querySelector('.animate-ping');
+                if (pingEl) { pingEl.classList.remove('bg-yellow-400', 'bg-red-400'); pingEl.classList.add('bg-green-400'); }
+                const dotEl = statusConn.querySelector('.relative.inline-flex');
+                if (dotEl) { dotEl.classList.remove('bg-yellow-500', 'bg-red-500'); dotEl.classList.add('bg-green-500'); }
 
                 const txt = document.getElementById('text-connection');
-                txt.innerText = 'Connected'; txt.classList.replace('text-yellow-700', 'text-green-700');
+                txt.innerText = 'Connected';
+                txt.classList.remove('text-yellow-700', 'text-red-700');
+                txt.classList.add('text-green-700');
 
                 initDefaults(); refreshDropdownsUI();
                 cekNotifikasiPending();
 
             } catch (error) {
                 const statusConn = document.getElementById('status-connection');
-                statusConn.classList.replace('bg-yellow-50', 'bg-red-50');
+                statusConn.classList.remove('bg-yellow-50', 'bg-green-50', 'border-yellow-100', 'border-green-100');
+                statusConn.classList.add('bg-red-50', 'border-red-100');
+                const pingEl = statusConn.querySelector('.animate-ping');
+                if (pingEl) { pingEl.classList.remove('bg-yellow-400', 'bg-green-400'); pingEl.classList.add('bg-red-400'); }
+                const dotEl = statusConn.querySelector('.relative.inline-flex');
+                if (dotEl) { dotEl.classList.remove('bg-yellow-500', 'bg-green-500'); dotEl.classList.add('bg-red-500'); }
                 const txt = document.getElementById('text-connection');
-                txt.innerText = 'Error Connection'; txt.classList.replace('text-yellow-700', 'text-red-700');
+                txt.innerText = 'Error Connection';
+                txt.classList.remove('text-yellow-700', 'text-green-700');
+                txt.classList.add('text-red-700');
                 showNotification("Gagal terhubung ke Database Supabase.", "error");
             }
         }
@@ -3473,12 +3540,15 @@
             const select = document.getElementById('resellerSelect');
             const currentSelected = select.value;
             select.innerHTML = '<option value="">-- Pilih --</option>';
-            masterData.resellers.forEach(r => select.innerHTML += `<option value="${r.id}">${r.nama}</option>`);
+            masterData.resellers.forEach(r => select.innerHTML += `<option value="${escapeHtml(r.id)}">${escapeHtml(r.nama)}</option>`);
             select.value = currentSelected;
             select.onchange = (e) => {
                 selectedResellerId = e.target.value;
                 currentDraftIds = [];
                 currentKasbonDraftIds = [];
+                // Hapus penanda harga historis saat reseller diganti agar mengikuti harga agen baru
+                document.querySelectorAll('.row-item').forEach(r => { delete r.dataset.fixedHarga; delete r.dataset.draftIds; });
+                document.querySelectorAll('.row-kasbon-manual').forEach(r => { delete r.dataset.kasbonId; });
                 updateResellerContextBadges();
                 kalkulasiSemua();
             };
@@ -3498,6 +3568,8 @@
             selectedResellerId = '';
             currentDraftIds = [];
             currentKasbonDraftIds = [];
+            initialEditDraftIds = [];
+            initialEditKasbonDraftIds = [];
             currentViewTrxId = null;
 
             const tzOffset = (new Date()).getTimezoneOffset() * 60000;
@@ -3523,18 +3595,44 @@
             document.querySelectorAll('.row-item').forEach(row => {
                 const selectEl = row.querySelector('.item-select');
                 const currentVal = selectEl.value;
+                const currentLabel = selectEl.selectedOptions && selectEl.selectedOptions[0] ? selectEl.selectedOptions[0].text : '';
                 const isJadi = row.closest('#containerBarangJadi') !== null;
                 const items = isJadi ? masterData.barangJadi : masterData.bahanBaku;
 
                 let optionsHtml = `<option value="">Pilih...</option>`;
-                items.forEach(item => optionsHtml += `<option value="${item.id}">${item.nama}</option>`);
+                items.forEach(item => optionsHtml += `<option value="${escapeHtml(item.id)}">${escapeHtml(item.nama)}</option>`);
+                if (currentVal && !items.some(i => String(i.id) === String(currentVal))) {
+                    optionsHtml += `<option value="${escapeHtml(currentVal)}">${escapeHtml(currentLabel || ('Barang Terhapus (' + currentVal + ')'))}</option>`;
+                }
                 selectEl.innerHTML = optionsHtml;
                 selectEl.value = currentVal;
             });
             kalkulasiSemua();
         }
 
-        const addRow = (tipe, defaultItemId = '', defaultQty = '') => {
+        function hapusRowItem(btn) {
+            const row = btn.closest('.row-item');
+            if (!row) return;
+            if (row.dataset.draftIds) {
+                const idsToRemove = row.dataset.draftIds.split(',').filter(Boolean);
+                currentDraftIds = currentDraftIds.filter(id => !idsToRemove.includes(String(id)));
+            }
+            row.remove();
+            kalkulasiSemua();
+        }
+
+        function hapusRowKasbonManual(btn) {
+            const row = btn.closest('.row-kasbon-manual');
+            if (!row) return;
+            if (row.dataset.kasbonId) {
+                const kId = String(row.dataset.kasbonId);
+                currentKasbonDraftIds = currentKasbonDraftIds.filter(id => String(id) !== kId);
+            }
+            row.remove();
+            kalkulasiSemua();
+        }
+
+        const addRow = (tipe, defaultItemId = '', defaultQty = '', fixedHarga = null, linkedDraftIds = []) => {
             const container = document.getElementById(tipe === 'barangJadi' ? 'containerBarangJadi' : 'containerBahanBaku');
             const items = tipe === 'barangJadi' ? masterData.barangJadi : masterData.bahanBaku;
             const focusClass = tipe === 'barangJadi' ? 'focus:border-blue-400 dark:focus:border-blue-500' : 'focus:border-red-400 dark:focus:border-red-500';
@@ -3544,65 +3642,106 @@
             div.className = `flex items-center gap-1 group p-1 rounded-md border border-transparent ${bgClass} transition-colors row-item relative`;
 
             let optionsHtml = `<option value="">Pilih...</option>`;
-            items.forEach(item => optionsHtml += `<option value="${item.id}">${item.nama}</option>`);
+            items.forEach(item => optionsHtml += `<option value="${escapeHtml(item.id)}">${escapeHtml(item.nama)}</option>`);
+            if (defaultItemId && !items.some(i => String(i.id) === String(defaultItemId))) {
+                optionsHtml += `<option value="${escapeHtml(defaultItemId)}">Barang Dihapus (${escapeHtml(defaultItemId)})</option>`;
+            }
+
+            if (fixedHarga !== null && fixedHarga !== undefined && !isNaN(Number(fixedHarga))) {
+                div.dataset.fixedHarga = String(Number(fixedHarga));
+            }
+            if (Array.isArray(linkedDraftIds) && linkedDraftIds.length > 0) {
+                div.dataset.draftIds = linkedDraftIds.map(String).join(',');
+            }
 
             div.innerHTML = `
             <div class="w-2/12 relative flex items-center">
-                <input type="number" min="0" placeholder="0" value="${defaultQty}" class="qty-input w-full rounded border border-gray-200 dark:border-slate-600 py-1.5 pl-1.5 pr-6 text-xs text-center bg-white dark:bg-slate-700 dark:text-white shadow-sm outline-none ${focusClass}" oninput="kalkulasiSemua()">
+                <input type="number" min="0" step="any" placeholder="0" value="${escapeHtml(defaultQty)}" class="qty-input w-full rounded border border-gray-200 dark:border-slate-600 py-1.5 pl-1.5 pr-6 text-xs text-center bg-white dark:bg-slate-700 dark:text-white shadow-sm outline-none ${focusClass}">
                 <button type="button" onclick="bukaKotretan(this)" class="absolute right-0.5 text-blue-400 hover:text-blue-600 p-1 rounded transition opacity-50 hover:opacity-100" title="Buka Rincian Kotretan"><i data-feather="grid" class="w-3 h-3"></i></button>
             </div>
             <div class="w-4/12"><select class="item-select w-full rounded border border-gray-200 dark:border-slate-600 p-1.5 text-xs bg-white dark:bg-slate-700 dark:text-white shadow-sm outline-none ${focusClass}">${optionsHtml}</select></div>
             <div class="w-3/12"><input type="text" class="harga-input w-full p-1 text-xs bg-transparent text-right text-gray-500 dark:text-slate-400 font-medium focus:outline-none" readonly value="Rp 0"></div>
             <div class="w-3/12"><input type="text" class="subtotal-input w-full p-1 text-xs bg-transparent text-right text-gray-800 dark:text-slate-200 font-bold focus:outline-none pr-2" readonly value="Rp 0"></div>
-            <button type="button" onclick="this.parentElement.remove(); kalkulasiSemua();" class="absolute -right-2 -top-2 bg-red-50 dark:bg-red-900/40 rounded p-1 text-red-400 hover:text-red-600 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity z-10 border border-red-200 dark:border-red-800/50"><i data-feather="x" class="w-3 h-3"></i></button>
+            <button type="button" onclick="hapusRowItem(this)" class="absolute -right-2 -top-2 bg-red-50 dark:bg-red-900/40 rounded p-1 text-red-400 hover:text-red-600 dark:hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity z-10 border border-red-200 dark:border-red-800/50"><i data-feather="x" class="w-3 h-3"></i></button>
         `;
             container.appendChild(div); feather.replace();
 
-            if (defaultItemId) div.querySelector('.item-select').value = defaultItemId;
+            const selectEl = div.querySelector('.item-select');
+            const qtyEl = div.querySelector('.qty-input');
+            if (defaultItemId) selectEl.value = String(defaultItemId);
 
             const updateRow = () => {
-                const hrg = getHarga(div.querySelector('.item-select').value);
-                const qty = parseFloat(div.querySelector('.qty-input').value) || 0;
+                const itemId = selectEl.value;
+                const hrg = (div.dataset.fixedHarga !== undefined && div.dataset.fixedHarga !== '')
+                    ? Number(div.dataset.fixedHarga)
+                    : Number(getHarga(itemId)) || 0;
+                let qty = parseFloat(qtyEl.value);
+                if (isNaN(qty) || qty < 0) {
+                    if (qty < 0) qtyEl.value = '0';
+                    qty = 0;
+                }
+                const sub = Math.round(hrg * qty);
                 div.querySelector('.harga-input').value = formatRupiah(hrg);
-                div.querySelector('.subtotal-input').value = formatRupiah(hrg * qty);
-                div.dataset.subtotal = hrg * qty; div.dataset.qty = qty;
+                div.querySelector('.subtotal-input').value = formatRupiah(sub);
+                div.dataset.harga = String(hrg);
+                div.dataset.subtotal = String(sub);
+                div.dataset.qty = String(qty);
                 kalkulasiSemua();
             };
-            div.querySelector('.item-select').addEventListener('change', updateRow);
-            div.querySelector('.qty-input').addEventListener('input', updateRow);
+            selectEl.addEventListener('change', () => {
+                // Jika user mengganti jenis barang secara manual, lepas harga historis agar ikut harga master barang baru
+                delete div.dataset.fixedHarga;
+                updateRow();
+            });
+            qtyEl.addEventListener('input', (ev) => {
+                if (ev.isTrusted) delete qtyEl.dataset.rincian;
+                updateRow();
+            });
             if (defaultItemId || defaultQty) updateRow();
+            return div;
         };
 
-        const addKasbonManual = (defaultKet = '', defaultNom = '') => {
+        const addKasbonManual = (defaultKet = '', defaultNom = '', kasbonDraftId = null) => {
             const container = document.getElementById('listKasbonManual');
             const div = document.createElement('div');
-            const strNom = defaultNom ? new Intl.NumberFormat('id-ID').format(defaultNom) : '';
+            const strNom = defaultNom ? new Intl.NumberFormat('id-ID').format(Math.round(Number(defaultNom) || 0)) : '';
             div.className = 'flex gap-1.5 items-center row-kasbon-manual mb-1.5 group';
+            if (kasbonDraftId !== null && kasbonDraftId !== undefined && kasbonDraftId !== '') {
+                div.dataset.kasbonId = String(kasbonDraftId);
+            }
 
             div.innerHTML = `
-            <div class="w-7/12"><input type="text" placeholder="Ket (Misal: Kasbon Rabu)" value="${defaultKet}" class="ket-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500"></div>
-            <div class="w-4/12"><input type="text" placeholder="Rp" value="${strNom}" oninput="formatInputRibuan(this); kalkulasiSemua()" class="nom-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500 text-right font-medium"></div>
-            <div class="w-1/12 text-right"><button onclick="this.parentElement.parentElement.remove(); kalkulasiSemua();" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 p-1 transition"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button></div>
+            <div class="w-7/12"><input type="text" placeholder="Ket (Misal: Kasbon Rabu)" value="${escapeHtml(defaultKet)}" class="ket-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500"></div>
+            <div class="w-4/12"><input type="text" placeholder="Rp" value="${escapeHtml(strNom)}" oninput="formatInputRibuan(this); kalkulasiSemua()" class="nom-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500 text-right font-medium"></div>
+            <div class="w-1/12 text-right"><button type="button" onclick="hapusRowKasbonManual(this)" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 p-1 transition"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button></div>
         `;
             container.appendChild(div); feather.replace();
+            return div;
         };
 
         const kalkulasiSemua = () => {
             document.querySelectorAll('.row-item').forEach(row => {
-                const hrg = getHarga(row.querySelector('.item-select').value);
-                const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+                const itemId = row.querySelector('.item-select').value;
+                const hrg = (row.dataset.fixedHarga !== undefined && row.dataset.fixedHarga !== '')
+                    ? Number(row.dataset.fixedHarga)
+                    : Number(getHarga(itemId)) || 0;
+                const rawQty = parseFloat(row.querySelector('.qty-input').value);
+                const qty = (!isNaN(rawQty) && rawQty > 0) ? rawQty : 0;
+                const sub = Math.round(hrg * qty);
                 row.querySelector('.harga-input').value = formatRupiah(hrg);
-                row.querySelector('.subtotal-input').value = formatRupiah(hrg * qty);
-                row.dataset.subtotal = hrg * qty; row.dataset.qty = qty;
+                row.querySelector('.subtotal-input').value = formatRupiah(sub);
+                row.dataset.harga = String(hrg);
+                row.dataset.subtotal = String(sub);
+                row.dataset.qty = String(qty);
             });
 
-            let setoran = 0; document.querySelectorAll('#containerBarangJadi .row-item').forEach(r => setoran += parseFloat(r.dataset.subtotal) || 0);
-            let kasbonBahan = 0; document.querySelectorAll('#containerBahanBaku .row-item').forEach(r => kasbonBahan += parseFloat(r.dataset.subtotal) || 0);
+            let setoran = 0; document.querySelectorAll('#containerBarangJadi .row-item').forEach(r => setoran += Number(r.dataset.subtotal) || 0);
+            let kasbonBahan = 0; document.querySelectorAll('#containerBahanBaku .row-item').forEach(r => kasbonBahan += Number(r.dataset.subtotal) || 0);
 
             let kasbonManualTotal = 0;
             document.querySelectorAll('.row-kasbon-manual').forEach(row => {
                 let val = row.querySelector('.nom-manual').value.replace(/[^0-9]/g, '');
-                kasbonManualTotal += parseFloat(val) || 0;
+                kasbonManualTotal += Number(val) || 0;
             });
 
             const net = setoran - kasbonBahan - kasbonManualTotal;
@@ -3615,7 +3754,7 @@
 
             const elNet = document.getElementById('summaryNet');
             elNet.innerText = formatRupiah(net);
-            elNet.className = `block text-lg font-black ${net < 0 ? 'text-red-500' : 'text-green-500'}`;
+            elNet.className = `block text-2xl font-black ${net < 0 ? 'text-red-500' : 'text-green-500'}`;
             updateResellerContextBadges();
         };
 
@@ -3691,18 +3830,17 @@
             } else {
                 filteredJadi.forEach(b => {
                     const harga = masterData.hargaDefault[b.id] || 0;
-                    const safeNama = (b.nama || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                     uiJadi.innerHTML += `
                 <li class="flex justify-between items-center text-[11px] p-2 border-b border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded transition">
                     <div class="text-gray-800 dark:text-slate-100">
-                        <b>${b.nama}</b><br>
+                        <b>${escapeHtml(b.nama)}</b><br>
                         <span class="text-blue-600 dark:text-blue-400 font-semibold">${formatRupiah(harga)}</span>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button onclick="editBarang('${b.id}', '${safeNama}', 'jadi', ${harga})" class="p-1 text-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition" title="Edit">
+                        <button onclick="editBarang('${escapeHtml(b.id)}')" class="p-1 text-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition" title="Edit">
                             <i data-feather="edit-2" class="w-3 h-3"></i>
                         </button>
-                        <button onclick="hapusBarang('${b.id}')" class="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition" title="Hapus">
+                        <button onclick="hapusBarang('${escapeHtml(b.id)}')" class="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition" title="Hapus">
                             <i data-feather="trash-2" class="w-3 h-3"></i>
                         </button>
                     </div>
@@ -3715,18 +3853,17 @@
             } else {
                 filteredBahan.forEach(b => {
                     const harga = masterData.hargaDefault[b.id] || 0;
-                    const safeNama = (b.nama || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
                     uiBahan.innerHTML += `
                 <li class="flex justify-between items-center text-[11px] p-2 border-b border-gray-100 dark:border-slate-700 hover:bg-gray-50 dark:hover:bg-slate-700/50 rounded transition">
                     <div class="text-gray-800 dark:text-slate-100">
-                        <b>${b.nama}</b><br>
+                        <b>${escapeHtml(b.nama)}</b><br>
                         <span class="text-red-600 dark:text-red-400 font-semibold">${formatRupiah(harga)}</span>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button onclick="editBarang('${b.id}', '${safeNama}', 'bahan', ${harga})" class="p-1 text-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition" title="Edit">
+                        <button onclick="editBarang('${escapeHtml(b.id)}')" class="p-1 text-blue-500 hover:bg-blue-50 dark:hover:bg-slate-700 rounded transition" title="Edit">
                             <i data-feather="edit-2" class="w-3 h-3"></i>
                         </button>
-                        <button onclick="hapusBarang('${b.id}')" class="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition" title="Hapus">
+                        <button onclick="hapusBarang('${escapeHtml(b.id)}')" class="p-1 text-red-500 hover:bg-red-50 dark:hover:bg-slate-700 rounded transition" title="Hapus">
                             <i data-feather="trash-2" class="w-3 h-3"></i>
                         </button>
                     </div>
@@ -3790,14 +3927,18 @@
 
         function openFormModal(id) {
             const el = document.getElementById(id);
+            if (!el) return;
             el.classList.remove('hidden');
-            setTimeout(() => { el.children[0].classList.replace('scale-95', 'scale-100'); }, 10);
+            const targetCard = el.querySelector('.scale-95') || el.children[1] || el.children[0];
+            setTimeout(() => { if (targetCard) targetCard.classList.replace('scale-95', 'scale-100'); }, 10);
             feather.replace();
         }
 
         function closeFormModal(id) {
             const el = document.getElementById(id);
-            if (el.children[0]) el.children[0].classList.replace('scale-100', 'scale-95');
+            if (!el) return;
+            const targetCard = el.querySelector('.scale-100') || el.children[1] || el.children[0];
+            if (targetCard) targetCard.classList.replace('scale-100', 'scale-95');
             setTimeout(() => { el.classList.add('hidden'); }, 200);
         }
 
@@ -3960,9 +4101,11 @@
             if (existingDates.length > 0) {
                 const lastDate = existingDates[existingDates.length - 1].value;
                 if (lastDate) {
-                    const d = new Date(lastDate);
-                    d.setDate(d.getDate() + 1);
-                    defaultDate = d.toISOString().slice(0, 10);
+                    const d = parseLocalDate(lastDate);
+                    if (d) {
+                        d.setDate(d.getDate() + 1);
+                        defaultDate = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    }
                 }
             } else {
                 const tzOffset = (new Date()).getTimezoneOffset() * 60000;
@@ -4014,7 +4157,7 @@
                     const qty = parseFloat(row.querySelector('.qty-harian').value) || 0;
                     const ket = row.querySelector('.keterangan-input')?.value || '';
                     if (bId && qty > 0) {
-                        const tipeOtomatis = masterData.bahanBaku.some(b => b.id === bId) ? 'bahan' : 'jadi';
+                        const tipeOtomatis = masterData.bahanBaku.some(b => String(b.id) === String(bId)) ? 'bahan' : 'jadi';
                         dataBukuToInsert.push({ reseller_id: rId, barang_id: bId, tanggal_setor: tglStd, qty: qty, tipe: tipeOtomatis, keterangan: ket, is_paid: false, status: 'approved', input_by: adminInputBy });
                     }
                 });
@@ -4026,7 +4169,7 @@
                     const ket = row.querySelector('.keterangan-input')?.value || '';
 
                     if (bId) {
-                        const tipeOtomatis = masterData.bahanBaku.some(b => b.id === bId) ? 'bahan' : 'jadi';
+                        const tipeOtomatis = masterData.bahanBaku.some(b => String(b.id) === String(bId)) ? 'bahan' : 'jadi';
                         const tglInputs = row.querySelectorAll('.tgl-harian');
                         const qtyInputs = row.querySelectorAll('.qty-harian');
 
@@ -4054,7 +4197,9 @@
                 if (dataBukuToInsert.length > 0) promises.push(supabaseClient.from('buku_harian').insert(dataBukuToInsert));
                 if (dataKasbonToInsert.length > 0) promises.push(supabaseClient.from('kasbon_harian').insert(dataKasbonToInsert));
 
-                await Promise.all(promises);
+                const results = await Promise.all(promises);
+                const firstErr = results.find(r => r && r.error);
+                if (firstErr) throw firstErr.error;
 
                 showNotification("Catatan harian & kasbon berhasil disimpan!", "success");
                 renderFormHarianBody();
@@ -4075,8 +4220,8 @@
             feather.replace();
             try {
                 const [resBuku, resKasbon] = await Promise.all([
-                    supabaseClient.from('buku_harian').select('*').eq('is_paid', false).order('tanggal_setor', { ascending: false }).order('id', { ascending: true }),
-                    supabaseClient.from('kasbon_harian').select('*').eq('is_paid', false).order('tanggal_pengajuan', { ascending: false }).order('id', { ascending: true })
+                    fetchAllPaginated(() => supabaseClient.from('buku_harian').select('*').eq('is_paid', false).order('tanggal_setor', { ascending: false }).order('id', { ascending: true })),
+                    fetchAllPaginated(() => supabaseClient.from('kasbon_harian').select('*').eq('is_paid', false).order('tanggal_pengajuan', { ascending: false }).order('id', { ascending: true }))
                 ]);
                 if (resBuku.error) throw resBuku.error;
                 if (resKasbon.error) throw resKasbon.error;
@@ -4088,7 +4233,7 @@
                         let rId = d.reseller_id;
                         let tgl = d.tanggal_setor;
                         if (!globalDraftData[rId]) {
-                            let resellerObj = masterData.resellers.find(r => r.id === rId);
+                            let resellerObj = masterData.resellers.find(r => String(r.id) === String(rId));
                             globalDraftData[rId] = { reseller_id: rId, reseller_name: resellerObj ? resellerObj.nama : 'Unknown Reseller', dates: {}, kasbons: {} };
                         }
                         if (!globalDraftData[rId].dates[tgl]) globalDraftData[rId].dates[tgl] = [];
@@ -4101,7 +4246,7 @@
                         let rId = k.reseller_id;
                         let tgl = k.tanggal_pengajuan;
                         if (!globalDraftData[rId]) {
-                            let resellerObj = masterData.resellers.find(r => r.id === rId);
+                            let resellerObj = masterData.resellers.find(r => String(r.id) === String(rId));
                             globalDraftData[rId] = { reseller_id: rId, reseller_name: resellerObj ? resellerObj.nama : 'Unknown Reseller', dates: {}, kasbons: {} };
                         }
                         if (!globalDraftData[rId].kasbons[tgl]) globalDraftData[rId].kasbons[tgl] = [];
@@ -4368,14 +4513,15 @@
                     <div class="flex justify-between items-center gap-2 w-full mb-1">
                         <div class="w-7/12 flex flex-col">
                             <span class="text-[9px] font-bold px-1.5 py-0.5 mb-1 rounded border bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-800/50 self-start">💵 Kasbon</span>
-                            <input type="text" class="edit-ket-kasbon w-full text-xs p-1.5 border dark:border-slate-600 rounded bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-slate-100 font-semibold" value="${item.keterangan}">
+                            <input type="text" class="edit-ket-kasbon w-full text-xs p-1.5 border dark:border-slate-600 rounded bg-gray-50 dark:bg-slate-800 text-gray-800 dark:text-slate-100 font-semibold" value="${escapeHtml(item.keterangan)}">
                         </div>
                         <div class="w-4/12">
                             <label class="block text-[9px] font-bold text-gray-500 dark:text-slate-400 mb-0.5 text-center">Nominal (Rp)</label>
-                            <input type="text" oninput="formatInputRibuan(this)" class="edit-nom-kasbon w-full text-xs p-1.5 border dark:border-slate-600 rounded text-center font-black bg-gray-50 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" value="${strNom}">
+                            <input type="text" oninput="formatInputRibuan(this)" class="edit-nom-kasbon w-full text-xs p-1.5 border dark:border-slate-600 rounded text-center font-black bg-gray-50 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400" value="${escapeHtml(strNom)}">
                         </div>
-                        <div class="w-1/12 flex justify-end self-end mb-0.5">
-                            <button onclick="hapusKasbonHarianDraft('${item.id}', '${rId}', '${tgl}', this)" class="text-white bg-red-500 hover:bg-red-600 hover:scale-110 active:scale-95 p-1.5 rounded-lg transition-all shadow-sm self-center" title="Hapus Kasbon"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button>
+                        <div class="w-1/12 flex flex-col items-end gap-1 self-end mb-0.5">
+                            ${!isPending ? `<button type="button" onclick="toggleEditRow(this)" class="text-gray-500 bg-gray-100 dark:bg-slate-700 dark:text-slate-300 px-1.5 py-1 rounded text-[9px] font-bold" title="Batal Edit">Batal</button>` : ''}
+                            <button onclick="hapusKasbonHarianDraft('${escapeHtml(item.id)}', '${escapeHtml(rId)}', '${escapeHtml(tgl)}', this)" class="text-white bg-red-500 hover:bg-red-600 hover:scale-110 active:scale-95 p-1.5 rounded-lg transition-all shadow-sm self-center" title="Hapus Kasbon"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button>
                         </div>
                     </div>
                 </div>
@@ -4433,10 +4579,18 @@
 
             try {
                 let promises = [];
-                if (bukuUpdates.length > 0) promises.push(supabaseClient.from('buku_harian').upsert(bukuUpdates));
-                if (kasbonUpdates.length > 0) promises.push(supabaseClient.from('kasbon_harian').upsert(kasbonUpdates));
+                bukuUpdates.forEach(u => {
+                    const { id, ...fields } = u;
+                    promises.push(supabaseClient.from('buku_harian').update(fields).eq('id', id).eq('is_paid', false));
+                });
+                kasbonUpdates.forEach(u => {
+                    const { id, ...fields } = u;
+                    promises.push(supabaseClient.from('kasbon_harian').update(fields).eq('id', id).eq('is_paid', false));
+                });
 
-                await Promise.all(promises);
+                const results = await Promise.all(promises);
+                const firstErr = results.find(r => r && r.error);
+                if (firstErr) throw firstErr.error;
 
                 showNotification("Draft barang & kasbon harian diperbarui!", "success");
                 closeFormModal('modalDetailDraft');
@@ -4663,11 +4817,11 @@
             try {
                 // 1. Hapus catatan buku_harian yang tertaut pada transaksi ini (tidak dikembalikan ke draft)
                 const { error: errBuku } = await supabaseClient.from('buku_harian').delete().eq('transaksi_id', trxId);
-                if (errBuku) console.warn("Hapus buku_harian tertaut:", errBuku);
+                if (errBuku) throw new Error("Gagal menghapus buku_harian tertaut: " + errBuku.message);
 
                 // 2. Hapus catatan kasbon_harian yang tertaut pada transaksi ini (tidak dikembalikan ke draft)
                 const { error: errKasbon } = await supabaseClient.from('kasbon_harian').delete().eq('transaksi_id', trxId);
-                if (errKasbon) console.warn("Hapus kasbon_harian tertaut:", errKasbon);
+                if (errKasbon) throw new Error("Gagal menghapus kasbon_harian tertaut: " + errKasbon.message);
 
                 // 3. Hapus detail transaksi
                 const { error: errDetail } = await supabaseClient.from('transaksi_detail').delete().eq('transaksi_id', trxId);
@@ -4676,6 +4830,11 @@
                 // 4. Hapus header transaksi
                 const { error: errTrx } = await supabaseClient.from('transaksi').delete().eq('id', trxId);
                 if (errTrx) throw errTrx;
+
+                // Jika transaksi yang dihapus sedang dibuka pada mode Edit, reset form
+                if (modeEditTrxId && String(modeEditTrxId) === String(trxId)) {
+                    batalEdit();
+                }
 
                 showNotification("Riwayat nota berhasil dihapus PERMANEN! Data tidak dikembalikan ke Catatan Harian.", "success");
 
@@ -4728,7 +4887,8 @@
             try {
                 let trx = trxObj;
                 if (!trx) {
-                    const { data: fetchedTrx } = await supabaseClient.from('transaksi').select('*').eq('id', trxId).maybeSingle();
+                    const { data: fetchedTrx, error: errFetchTrx } = await supabaseClient.from('transaksi').select('*').eq('id', trxId).maybeSingle();
+                    if (errFetchTrx) throw errFetchTrx;
                     trx = fetchedTrx;
                 }
 
@@ -4738,19 +4898,21 @@
                     .select('*')
                     .eq('transaksi_id', trxId);
 
-                if (errDetails) console.warn("Gagal membaca transaksi_detail saat rollback:", errDetails);
+                if (errDetails) throw errDetails;
 
                 // 2. Ambil catatan buku_harian yang saat ini bertaut ke transaksi ini
-                const { data: linkedBuku } = await supabaseClient
+                const { data: linkedBuku, error: errLinkedBuku } = await supabaseClient
                     .from('buku_harian')
                     .select('*')
                     .eq('transaksi_id', trxId);
+                if (errLinkedBuku) throw errLinkedBuku;
 
                 // 3. Ambil catatan kasbon_harian yang bertaut ke transaksi ini
-                const { data: linkedKasbon } = await supabaseClient
+                const { data: linkedKasbon, error: errLinkedKasbon } = await supabaseClient
                     .from('kasbon_harian')
                     .select('*')
                     .eq('transaksi_id', trxId);
+                if (errLinkedKasbon) throw errLinkedKasbon;
 
                 // A. RESET BARIS YANG SUDAH ADA DI BUKU_HARIAN
                 if (linkedBuku && linkedBuku.length > 0) {
@@ -4814,16 +4976,30 @@
                     if (errUpdateKasbon) critical.push("kasbon_harian: " + errUpdateKasbon.message);
                 }
 
-                // D. DETEKSI KASBON MANUAL YANG DIINPUT LANGSUNG DI NOTA (BELUM ADA DI KASBON_HARIAN)
+                // D. DETEKSI KASBON MANUAL YANG DIINPUT LANGSUNG DI NOTA (TERMASUK JIKA BERCAMPUR DENGAN KASBON TARIKAN)
                 if (trx && trx.detail_kasbon_manual) {
                     let parsedKasbon = [];
                     try { parsedKasbon = JSON.parse(trx.detail_kasbon_manual); } catch (e) { }
 
-                    if ((!linkedKasbon || linkedKasbon.length === 0) && Array.isArray(parsedKasbon) && parsedKasbon.length > 0) {
+                    if (Array.isArray(parsedKasbon) && parsedKasbon.length > 0) {
+                        // Salin daftar kasbon tertaut yang sudah dikembalikan di step C agar hanya kasbon manual ekstra yang di-insert
+                        const remainingLinked = (linkedKasbon || []).map(lk => ({
+                            nominal: Math.round(Number(lk.nominal) || 0),
+                            ket: String(lk.keterangan || '').trim().toLowerCase()
+                        }));
+
                         let kasbonToInsert = [];
                         parsedKasbon.forEach(k => {
-                            const nom = parseFloat(k.nominal) || 0;
-                            if (nom > 0) {
+                            const nom = Math.round(Number(k.nominal) || 0);
+                            if (nom <= 0) return;
+                            const ketLower = String(k.ket || '').trim().toLowerCase();
+                            let matchIdx = remainingLinked.findIndex(lk => lk.nominal === nom && (ketLower === lk.ket || ketLower.startsWith(lk.ket + ' (')));
+                            if (matchIdx === -1) {
+                                matchIdx = remainingLinked.findIndex(lk => lk.nominal === nom);
+                            }
+                            if (matchIdx !== -1) {
+                                remainingLinked.splice(matchIdx, 1);
+                            } else {
                                 kasbonToInsert.push({
                                     reseller_id: trx.reseller_id,
                                     tanggal_pengajuan: trx.tanggal_transaksi,
@@ -5055,10 +5231,13 @@
             const itemsToProcess = tempTarikData.filter(d => selectedIds.includes(String(d.id)));
 
             let aggregated = {};
+            let aggregatedIds = {};
             let pulledIds = [];
             itemsToProcess.forEach(d => {
-                if (!aggregated[d.barang_id]) aggregated[d.barang_id] = 0;
-                aggregated[d.barang_id] += parseFloat(d.qty);
+                const key = String(d.barang_id);
+                if (!aggregated[key]) { aggregated[key] = 0; aggregatedIds[key] = []; }
+                aggregated[key] += parseFloat(d.qty) || 0;
+                aggregatedIds[key].push(String(d.id));
                 pulledIds.push(String(d.id));
             });
 
@@ -5067,6 +5246,7 @@
 
             Object.keys(aggregated).forEach(bId => {
                 const qtyVal = aggregated[bId];
+                const idsForBarang = aggregatedIds[bId] || [];
                 let placed = false;
 
                 const existingRows = container.querySelectorAll('.row-item');
@@ -5077,9 +5257,11 @@
                     const selectEl = row.querySelector('.item-select');
                     const qtyEl = row.querySelector('.qty-input');
 
-                    if (selectEl.value === bId) {
+                    if (String(selectEl.value) === String(bId)) {
                         const oldQty = parseFloat(qtyEl.value) || 0;
                         qtyEl.value = oldQty + qtyVal;
+                        const prevIds = row.dataset.draftIds ? row.dataset.draftIds.split(',').filter(Boolean) : [];
+                        row.dataset.draftIds = [...new Set([...prevIds, ...idsForBarang])].join(',');
                         qtyEl.dispatchEvent(new Event('input'));
                         placed = true;
                         break;
@@ -5096,6 +5278,7 @@
                         if (!selectEl.value && (!qtyEl.value || qtyEl.value === "0")) {
                             selectEl.value = bId;
                             qtyEl.value = qtyVal;
+                            row.dataset.draftIds = idsForBarang.join(',');
                             selectEl.dispatchEvent(new Event('change'));
                             placed = true;
                             break;
@@ -5105,7 +5288,7 @@
 
                 // 3. Jika tidak ada baris kosong, tambahkan baris baru
                 if (!placed) {
-                    addRow(currentTargetTipe === 'bahan' ? 'bahanBaku' : 'barangJadi', bId, qtyVal);
+                    addRow(currentTargetTipe === 'bahan' ? 'bahanBaku' : 'barangJadi', bId, qtyVal, null, idsForBarang);
                 }
             });
 
@@ -5135,6 +5318,7 @@
                 }
 
                 const approvedItems = data.filter(d => (d.status === 'approved' || !d.status) && !currentKasbonDraftIds.map(String).includes(String(d.id)));
+                if (approvedItems.length === 0) return showNotification("Semua data kasbon harian yang tersedia sudah ditarik ke dalam form nota.", "warning-flash");
 
                 // Urutkan kasbon: tanggal terbaru dahulu, lalu ID aman
                 const sortedApprovedKasbon = [...approvedItems].sort((a, b) => {
@@ -5185,7 +5369,7 @@
             const itemsToProcess = tempTarikKasbonData.filter(d => selectedIds.includes(String(d.id)));
 
             itemsToProcess.slice().reverse().forEach(item => {
-                addKasbonManualTop(item.keterangan + ` (${formatTanggalID(item.tanggal_pengajuan)})`, item.nominal);
+                addKasbonManualTop(item.keterangan + ` (${formatTanggalID(item.tanggal_pengajuan)})`, item.nominal, item.id);
                 currentKasbonDraftIds.push(String(item.id));
             });
 
@@ -5194,16 +5378,19 @@
             kalkulasiSemua();
         }
 
-        function addKasbonManualTop(defaultKet = '', defaultNom = '') {
+        function addKasbonManualTop(defaultKet = '', defaultNom = '', kasbonDraftId = null) {
             const container = document.getElementById('listKasbonManual');
             const div = document.createElement('div');
-            const strNom = defaultNom ? new Intl.NumberFormat('id-ID').format(defaultNom) : '';
+            const strNom = defaultNom ? new Intl.NumberFormat('id-ID').format(Math.round(Number(defaultNom) || 0)) : '';
             div.className = 'flex gap-1.5 items-center row-kasbon-manual mb-1.5 group';
+            if (kasbonDraftId !== null && kasbonDraftId !== undefined && kasbonDraftId !== '') {
+                div.dataset.kasbonId = String(kasbonDraftId);
+            }
 
             div.innerHTML = `
-            <div class="w-7/12"><input type="text" placeholder="Ket (Misal: Kasbon Rabu)" value="${defaultKet}" class="ket-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500"></div>
-            <div class="w-4/12"><input type="text" placeholder="Rp" value="${strNom}" oninput="formatInputRibuan(this); kalkulasiSemua()" class="nom-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500 text-right font-medium"></div>
-            <div class="w-1/12 text-right"><button onclick="this.parentElement.parentElement.remove(); kalkulasiSemua();" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 p-1 transition"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button></div>
+            <div class="w-7/12"><input type="text" placeholder="Ket (Misal: Kasbon Rabu)" value="${escapeHtml(defaultKet)}" class="ket-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500"></div>
+            <div class="w-4/12"><input type="text" placeholder="Rp" value="${escapeHtml(strNom)}" oninput="formatInputRibuan(this); kalkulasiSemua()" class="nom-manual w-full text-[10px] p-1.5 rounded border border-gray-300 dark:border-slate-600 bg-white dark:bg-slate-700 dark:text-white outline-none focus:border-blue-500 text-right font-medium"></div>
+            <div class="w-1/12 text-right"><button type="button" onclick="hapusRowKasbonManual(this)" class="text-gray-400 hover:text-red-500 dark:hover:text-red-400 p-1 transition"><i data-feather="trash-2" class="w-3.5 h-3.5"></i></button></div>
         `;
             container.insertBefore(div, container.firstChild);
             feather.replace();
@@ -5306,7 +5493,11 @@
             document.getElementById('labelFormAgen').innerText = "Tambah Agen Baru";
         }
         function editAgen(id, nama) {
-            document.getElementById('editAgenId').value = id; document.getElementById('inputNamaAgen').value = nama;
+            if (!nama) {
+                const res = (masterData.resellers || []).find(r => String(r.id) === String(id));
+                if (res) nama = res.nama;
+            }
+            document.getElementById('editAgenId').value = id; document.getElementById('inputNamaAgen').value = nama || '';
             document.getElementById('labelFormAgen').innerText = "Edit Data Reseller";
             openFormModal('modalFormAgen');
         }
@@ -5315,14 +5506,25 @@
             const nama = document.getElementById('inputNamaAgen').value.trim();
             if (!nama) return showNotification("Nama agen tidak boleh kosong!", "error");
             try {
-                if (id) { await supabaseClient.from('reseller').update({ nama_reseller: nama }).eq('id', id); showNotification("Agen diperbarui!", "success"); }
-                else { await supabaseClient.from('reseller').insert([{ nama_reseller: nama }]); showNotification("Agen ditambahkan!", "success"); }
+                if (id) {
+                    const { error } = await supabaseClient.from('reseller').update({ nama_reseller: nama }).eq('id', id);
+                    if (error) throw error;
+                    showNotification("Agen diperbarui!", "success");
+                } else {
+                    const { error } = await supabaseClient.from('reseller').insert([{ nama_reseller: nama }]);
+                    if (error) throw error;
+                    showNotification("Agen ditambahkan!", "success");
+                }
                 closeFormModal('modalFormAgen'); await loadMasterData(); openModal('modalAgen');
             } catch (err) { showNotification("Gagal: " + err.message, "error"); }
         }
         async function hapusAgen(id) {
             if (!confirm("Yakin hapus agen ini?")) return;
-            try { await supabaseClient.from('reseller').delete().eq('id', id); showNotification("Agen dihapus!", "success"); await loadMasterData(); openModal('modalAgen'); }
+            try {
+                const { error } = await supabaseClient.from('reseller').delete().eq('id', id);
+                if (error) throw error;
+                showNotification("Agen dihapus!", "success"); await loadMasterData(); openModal('modalAgen');
+            }
             catch (err) { showNotification("Gagal: " + err.message, "error"); }
         }
 
@@ -5333,21 +5535,21 @@
         }
         function editBarang(id, nama, tipe, harga) {
             if (!nama || !tipe) {
-                let item = (masterData.barangJadi || []).find(x => x.id === id);
+                let item = (masterData.barangJadi || []).find(x => String(x.id) === String(id));
                 let foundTipe = 'jadi';
                 if (!item) {
-                    item = (masterData.bahanBaku || []).find(x => x.id === id);
+                    item = (masterData.bahanBaku || []).find(x => String(x.id) === String(id));
                     foundTipe = 'bahan';
                 }
                 if (item) {
                     nama = item.nama;
                     tipe = foundTipe;
-                    harga = masterData.hargaDefault[id] || 0;
+                    harga = masterData.hargaDefault[item.id] || 0;
                 }
             }
             document.getElementById('editBarangId').value = id;
-            document.getElementById('inputNamaBarang').value = nama;
-            document.getElementById('inputTipeBarang').value = tipe;
+            document.getElementById('inputNamaBarang').value = nama || '';
+            document.getElementById('inputTipeBarang').value = tipe || '';
             document.getElementById('inputHargaDefault').value = new Intl.NumberFormat('id-ID').format(harga || 0);
             document.getElementById('labelFormBarang').innerText = "Edit Master Barang";
             openFormModal('modalFormBarang');
@@ -5361,20 +5563,22 @@
 
             try {
                 if (id) {
-                    await supabaseClient.from('barang').update({ nama_barang: nama, tipe: tipe, harga_default: harga }).eq('id', id);
+                    const { error } = await supabaseClient.from('barang').update({ nama_barang: nama, tipe: tipe, harga_default: harga }).eq('id', id);
+                    if (error) throw error;
                     showNotification("Barang diperbarui!", "success");
                 } else {
                     const prefix = tipe === 'jadi' ? 'BJ' : 'BB';
-                    const itemsToScan = tipe === 'jadi' ? masterData.barangJadi : masterData.bahanBaku;
+                    const allItems = [...(masterData.barangJadi || []), ...(masterData.bahanBaku || [])];
                     let maxUrutan = 0;
-                    itemsToScan.forEach(item => {
-                        if (item.id && item.id.startsWith(prefix)) {
-                            let angka = parseInt(item.id.replace(prefix, ''), 10);
+                    allItems.forEach(item => {
+                        if (item.id && String(item.id).startsWith(prefix)) {
+                            let angka = parseInt(String(item.id).replace(prefix, ''), 10);
                             if (!isNaN(angka) && angka > maxUrutan) maxUrutan = angka;
                         }
                     });
                     const newId = prefix + String(maxUrutan + 1).padStart(2, '0');
-                    await supabaseClient.from('barang').insert([{ id: newId, nama_barang: nama, tipe: tipe, harga_default: harga }]);
+                    const { error } = await supabaseClient.from('barang').insert([{ id: newId, nama_barang: nama, tipe: tipe, harga_default: harga }]);
+                    if (error) throw error;
                     showNotification("Barang ditambahkan dengan ID " + newId, "success");
                 }
                 closeFormModal('modalFormBarang'); await loadMasterData(); openModal('modalBarang');
@@ -5382,7 +5586,11 @@
         }
         async function hapusBarang(id) {
             if (!confirm("Hapus barang ini?")) return;
-            try { await supabaseClient.from('barang').delete().eq('id', id); showNotification("Dihapus!", "success"); await loadMasterData(); openModal('modalBarang'); }
+            try {
+                const { error } = await supabaseClient.from('barang').delete().eq('id', id);
+                if (error) throw error;
+                showNotification("Dihapus!", "success"); await loadMasterData(); openModal('modalBarang');
+            }
             catch (err) { showNotification("Gagal: " + err.message, "error"); }
         }
 
@@ -5457,7 +5665,8 @@
             const harga = parseFloat(document.getElementById('inputHargaKhususVal').value.replace(/[^0-9]/g, '')) || 0;
             if (!resellerId || !barangId) return showNotification("Pilih Reseller & Barang!", "error");
             try {
-                await supabaseClient.from('harga_khusus').upsert([{ reseller_id: resellerId, barang_id: barangId, harga: harga }], { onConflict: 'reseller_id,barang_id' });
+                const { error } = await supabaseClient.from('harga_khusus').upsert([{ reseller_id: resellerId, barang_id: barangId, harga: harga }], { onConflict: 'reseller_id,barang_id' });
+                if (error) throw error;
                 showNotification("Harga khusus disimpan!", "success");
                 closeFormModal('modalFormHarga'); await loadMasterData(); openModal('modalHarga');
             } catch (err) { showNotification("Gagal: " + err.message, "error"); }
@@ -5529,10 +5738,13 @@
             currentRiwayatTglSpesifik = '';
 
             try {
-                const { data, error } = await supabaseClient
-                    .from('transaksi')
-                    .select('tanggal_transaksi')
-                    .order('tanggal_transaksi', { ascending: false });
+                const { data, error } = await fetchAllPaginated(() =>
+                    supabaseClient
+                        .from('transaksi')
+                        .select('tanggal_transaksi')
+                        .order('tanggal_transaksi', { ascending: false })
+                        .order('id', { ascending: false })
+                );
 
                 if (!error && data && data.length > 0) {
                     const monthsSet = new Set();
@@ -5732,26 +5944,26 @@
             const subTitle = document.getElementById('subTitleRiwayat');
             if (subTitle) subTitle.innerText = 'Pilih bulan atau tanggal pembayaran';
 
-            container.innerHTML = `<div class="flex justify-center py-8"><i data-feather="loader" class="w-6 h-6 animate-spin text-blue-500"></i></div>`;
-            feather.replace();
-
             if (isFetchingRiwayat) return;
             isFetchingRiwayat = true;
 
+            container.innerHTML = `<div class="flex justify-center py-8"><i data-feather="loader" class="w-6 h-6 animate-spin text-blue-500"></i></div>`;
+            feather.replace();
+
             try {
-                let query = supabaseClient.from('transaksi').select('*');
-
-                if (currentRiwayatTglSpesifik) {
-                    query = query.eq('tanggal_transaksi', currentRiwayatTglSpesifik);
-                } else if (currentRiwayatBulan) {
-                    const [y, m] = currentRiwayatBulan.split('-').map(Number);
-                    const lastDay = new Date(y, m, 0).getDate();
-                    const startOfMonth = `${currentRiwayatBulan}-01`;
-                    const endOfMonth = `${currentRiwayatBulan}-${String(lastDay).padStart(2, '0')}`;
-                    query = query.gte('tanggal_transaksi', startOfMonth).lte('tanggal_transaksi', endOfMonth);
-                }
-
-                const { data, error } = await query.order('tanggal_transaksi', { ascending: false });
+                const { data, error } = await fetchAllPaginated(() => {
+                    let query = supabaseClient.from('transaksi').select('*');
+                    if (currentRiwayatTglSpesifik) {
+                        query = query.eq('tanggal_transaksi', currentRiwayatTglSpesifik);
+                    } else if (currentRiwayatBulan) {
+                        const [y, m] = currentRiwayatBulan.split('-').map(Number);
+                        const lastDay = new Date(y, m, 0).getDate();
+                        const startOfMonth = `${currentRiwayatBulan}-01`;
+                        const endOfMonth = `${currentRiwayatBulan}-${String(lastDay).padStart(2, '0')}`;
+                        query = query.gte('tanggal_transaksi', startOfMonth).lte('tanggal_transaksi', endOfMonth);
+                    }
+                    return query.order('tanggal_transaksi', { ascending: false }).order('id', { ascending: false });
+                });
                 if (error) throw error;
 
                 riwayatTransactions = data || [];
@@ -5822,8 +6034,8 @@
                 let emptyMsg = 'Tidak ada riwayat pembayaran di periode ini.';
                 if (currentRiwayatFilterHari === 'sabtu') emptyMsg = 'Tidak ada sesi pembayaran Sabtu di bulan ini.';
                 if (currentRiwayatFilterHari === 'senin') emptyMsg = 'Tidak ada sesi pembayaran Senin di bulan ini.';
-                if (searchKeyword) emptyMsg = `Tidak ada riwayat agen dengan nama "${searchKeyword}".`;
-                if (currentRiwayatTglSpesifik) emptyMsg = `Tidak ada pembayaran pada tanggal ${formatHariTanggalID(currentRiwayatTglSpesifik)}.`;
+                if (searchKeyword) emptyMsg = `Tidak ada riwayat agen dengan nama "${escapeHtml(searchKeyword)}".`;
+                if (currentRiwayatTglSpesifik) emptyMsg = `Tidak ada pembayaran pada tanggal ${escapeHtml(formatHariTanggalID(currentRiwayatTglSpesifik))}.`;
 
                 container.innerHTML = `
                     <div class="text-center py-10 px-4">
@@ -6073,13 +6285,15 @@
             document.getElementById('btnHistoryJadi').classList.remove('hidden');
 
             try {
-                const { data: details } = await supabaseClient.from('transaksi_detail').select('*').eq('transaksi_id', trx.id);
+                const { data: details, error: errDetails } = await supabaseClient.from('transaksi_detail').select('*').eq('transaksi_id', trx.id);
+                if (errDetails) throw errDetails;
                 let htmlSetoran = ''; let htmlBahan = '';
                 const allItems = [...masterData.barangJadi, ...masterData.bahanBaku];
-                details.forEach(d => {
+                (details || []).forEach(d => {
                     const item = allItems.find(i => String(i.id) === String(d.barang_id));
                     const isBahan = masterData.bahanBaku.some(b => String(b.id) === String(d.barang_id));
-                    const row = `<tr><td class="text-center font-bold">${d.qty}</td><td class="py-1 pl-1">${item ? item.nama : 'Item'}</td><td class="text-right text-gray-500 whitespace-nowrap pl-2">${formatRupiah(d.harga_satuan)}</td><td class="text-right font-medium whitespace-nowrap pl-2">${formatRupiah(d.subtotal)}</td></tr>`;
+                    const itemLabel = escapeHtml(item ? item.nama : ('Item #' + d.barang_id));
+                    const row = `<tr><td class="text-center font-bold">${escapeHtml(d.qty)}</td><td class="py-1 pl-1">${itemLabel}</td><td class="text-right text-gray-500 whitespace-nowrap pl-2">${formatRupiah(d.harga_satuan)}</td><td class="text-right font-medium whitespace-nowrap pl-2">${formatRupiah(d.subtotal)}</td></tr>`;
                     if (isBahan) htmlBahan += row; else htmlSetoran += row;
                 });
                 document.getElementById('notaListSetoran').innerHTML = htmlSetoran || '<tr><td colspan="4" class="text-center py-2 text-gray-400 italic">Kosong</td></tr>';
@@ -6095,10 +6309,13 @@
                 if (trx.detail_kasbon_manual) {
                     let parsed = [];
                     try { parsed = JSON.parse(trx.detail_kasbon_manual); } catch (e) { }
-                    parsed.forEach(item => {
-                        manualTotal += item.nominal;
-                        manualHtml += `<tr><td class="py-1">${item.ket}</td><td class="text-right font-medium">${formatRupiah(item.nominal)}</td></tr>`;
-                    });
+                    if (Array.isArray(parsed)) {
+                        parsed.forEach(item => {
+                            const nom = Number(item.nominal) || 0;
+                            manualTotal += nom;
+                            manualHtml += `<tr><td class="py-1">${escapeHtml(item.ket || 'Kasbon')}</td><td class="text-right font-medium">${formatRupiah(nom)}</td></tr>`;
+                        });
+                    }
                 } else {
                     manualTotal = Math.round(trx.total_setoran - Math.abs(trx.total_kasbon_bahan) - trx.net_pembayaran);
                     if (manualTotal > 0) {
@@ -6137,26 +6354,43 @@
 
             try {
                 // Ambil ID catatan harian yang saat ini sudah tertaut pada transaksi ini
-                const { data: linkedBuku, error: errLinkedBuku } = await supabaseClient.from('buku_harian').select('id').eq('transaksi_id', trx.id);
+                const { data: linkedBuku, error: errLinkedBuku } = await supabaseClient.from('buku_harian').select('id, barang_id').eq('transaksi_id', trx.id);
                 if (errLinkedBuku) throw errLinkedBuku;
                 currentDraftIds = (linkedBuku && linkedBuku.length > 0) ? linkedBuku.map(b => String(b.id)) : [];
+                initialEditDraftIds = [...currentDraftIds];
 
-                const { data: linkedKasbon, error: errLinkedKasbon } = await supabaseClient.from('kasbon_harian').select('id').eq('transaksi_id', trx.id);
+                const { data: linkedKasbon, error: errLinkedKasbon } = await supabaseClient.from('kasbon_harian').select('id, nominal, keterangan').eq('transaksi_id', trx.id);
                 if (errLinkedKasbon) throw errLinkedKasbon;
                 currentKasbonDraftIds = (linkedKasbon && linkedKasbon.length > 0) ? linkedKasbon.map(k => String(k.id)) : [];
+                initialEditKasbonDraftIds = [...currentKasbonDraftIds];
 
                 const { data: details, error: errDetails } = await supabaseClient.from('transaksi_detail').select('*').eq('transaksi_id', trx.id);
                 if (errDetails) throw errDetails;
                 (details || []).forEach(d => {
                     const isBahan = masterData.bahanBaku.some(b => String(b.id) === String(d.barang_id));
-                    if (isBahan) addRow('bahanBaku', d.barang_id, d.qty); else addRow('barangJadi', d.barang_id, d.qty);
+                    const rowDraftIds = (linkedBuku || []).filter(b => String(b.barang_id) === String(d.barang_id)).map(b => String(b.id));
+                    // Pertahankan harga historis (d.harga_satuan) agar edit nota lama tidak diam-diam mengubah harga lama
+                    const histHarga = (d.harga_satuan !== null && d.harga_satuan !== undefined) ? Number(d.harga_satuan) : null;
+                    if (isBahan) addRow('bahanBaku', d.barang_id, d.qty, histHarga, rowDraftIds);
+                    else addRow('barangJadi', d.barang_id, d.qty, histHarga, rowDraftIds);
                 });
 
                 if (trx.detail_kasbon_manual) {
                     let parsed = [];
                     try { parsed = JSON.parse(trx.detail_kasbon_manual); } catch (e) { }
-                    parsed.forEach(item => addKasbonManual(item.ket, item.nominal));
-                    if (parsed.length === 0) addKasbonManual();
+                    const remainingLinkedK = [...(linkedKasbon || [])];
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        parsed.forEach(item => {
+                            const nom = Math.round(Number(item.nominal) || 0);
+                            const ketLower = String(item.ket || '').trim().toLowerCase();
+                            let matchIdx = remainingLinkedK.findIndex(lk => Math.round(Number(lk.nominal) || 0) === nom && ketLower.startsWith(String(lk.keterangan || '').trim().toLowerCase()));
+                            if (matchIdx === -1) matchIdx = remainingLinkedK.findIndex(lk => Math.round(Number(lk.nominal) || 0) === nom);
+                            const matchedId = matchIdx !== -1 ? remainingLinkedK.splice(matchIdx, 1)[0].id : null;
+                            addKasbonManual(item.ket, item.nominal, matchedId);
+                        });
+                    } else {
+                        addKasbonManual();
+                    }
                 } else {
                     let manualTotal = Math.round(trx.total_setoran - Math.abs(trx.total_kasbon_bahan) - trx.net_pembayaran);
                     if (manualTotal > 0) {
@@ -6170,7 +6404,7 @@
                 document.getElementById('btnSubmit').innerHTML = `<i data-feather="save" class="w-3.5 h-3.5 mr-1.5"></i> Update Data`;
                 document.getElementById('btnSubmit').classList.replace('bg-blue-600', 'bg-amber-500');
                 document.getElementById('btnGroupEdit').classList.remove('hidden');
-                showNotification("Mode Edit aktif. Anda bisa menambah item manual atau klik 'Tarik Bahan' / 'Tarik Harian' untuk menarik catatan susulan.", "info");
+                showNotification("Mode Edit aktif (harga historis nota tetap terjaga). Anda bisa menambah item manual atau menarik catatan susulan.", "info");
                 feather.replace();
             } catch (err) { showNotification("Gagal edit.", "error"); }
         }
@@ -6179,6 +6413,8 @@
             modeEditTrxId = null;
             currentDraftIds = [];
             currentKasbonDraftIds = [];
+            initialEditDraftIds = [];
+            initialEditKasbonDraftIds = [];
             document.getElementById('btnSubmit').innerHTML = `<i data-feather="check-circle" class="w-3.5 h-3.5 mr-1.5"></i> Simpan`;
             document.getElementById('btnSubmit').classList.replace('bg-amber-500', 'bg-blue-600');
             document.getElementById('btnGroupEdit').classList.add('hidden');
@@ -6187,6 +6423,13 @@
 
         async function arahkanKeRiwayatDanPratinjau(trxId, date) {
             try {
+                // Reset filter tanggal spesifik sebelumnya agar nota baru pasti ditemukan
+                currentRiwayatTglSpesifik = '';
+                const inputTglR = document.getElementById('inputPilihTglRiwayat');
+                if (inputTglR) inputTglR.value = '';
+                const btnClearTglR = document.getElementById('btnClearTglRiwayat');
+                if (btnClearTglR) btnClearTglR.classList.add('hidden');
+
                 // 1. Munculkan modal Riwayat dan overlay
                 const modalRiwayat = document.getElementById('modalRiwayat');
                 const overlay = document.getElementById('modalOverlay');
@@ -6350,7 +6593,10 @@
             // Kembalikan inline style container agar aturan @media print CSS (210mm x 148.5mm) bekerja penuh
             areaPrint.setAttribute('style', prevAreaStyle);
 
+            let cleanedUp = false;
             const cleanupAfterPrint = () => {
+                if (cleanedUp) return;
+                cleanedUp = true;
                 contentBody.setAttribute('style', prevBodyStyle);
                 if (cutLine) cutLine.className = prevCutClass;
                 window.removeEventListener('afterprint', cleanupAfterPrint);
@@ -6359,8 +6605,8 @@
 
             setTimeout(() => {
                 window.print();
-                // Fallback pemulihan tampilan layar setelah dialog print selesai
-                setTimeout(cleanupAfterPrint, 800);
+                // Fallback jika browser tidak memicu afterprint (jeda cukup lama agar dialog print tidak kehilangan zoom)
+                setTimeout(cleanupAfterPrint, 15000);
             }, 60);
         }
 
@@ -6408,7 +6654,9 @@
         }
 
         function resolvePrintModeParams(modeOrWidth) {
-		  const adminOffset = Math.max(0, Number(document.getElementById('inputAdminOffset').value || printerSettings.adminOffset || 15));
+		  const inpOffsetEl = document.getElementById('inputAdminOffset');
+		  const rawOffset = (inpOffsetEl && inpOffsetEl.value !== '') ? Number(inpOffsetEl.value) : (printerSettings.adminOffset ?? 15);
+		  const adminOffset = Math.max(0, Math.min(16, Number.isFinite(rawOffset) ? rawOffset : 15));
 		  // AKTIFKAN AUTO-CUT UNTUK 80MM
 		  if (modeOrWidth === '80mm' || modeOrWidth === 48 || modeOrWidth === '48') {
 			return { charWidth: 48, leftPad: 0, autoCut: true, modeLabel: 'Kertas 80mm (Auto-Cut)' };
@@ -6422,8 +6670,9 @@
         function adjustAdminOffset(delta) {
             const inp = document.getElementById('inputAdminOffset');
             if (!inp) return;
-            const cur = Number(inp.value) || 0;
-            const next = Math.max(0, Math.min(30, cur + delta));
+            const cur = Number(inp.value);
+            const safeCur = Number.isFinite(cur) ? cur : 0;
+            const next = Math.max(0, Math.min(16, safeCur + delta));
             inp.value = String(next);
             simpanPengaturanPrinter();
         }
@@ -6435,7 +6684,11 @@
 
             if (elWidth) printerSettings.paperWidth = elWidth.value || '32';
             if (elChunk) printerSettings.chunkSize = Number(elChunk.value) || 20;
-            if (elOffset) printerSettings.adminOffset = Math.max(0, Number(elOffset.value) || 0);
+            if (elOffset) {
+                const clamped = Math.max(0, Math.min(16, Number(elOffset.value) || 0));
+                elOffset.value = String(clamped);
+                printerSettings.adminOffset = clamped;
+            }
 
             try {
                 localStorage.setItem('sbr_reseller_printer_settings', JSON.stringify(printerSettings));
@@ -6455,7 +6708,7 @@
             }
 
             const inpOffset = document.getElementById('inputAdminOffset');
-            if (inpOffset) inpOffset.value = printerSettings.adminOffset || 15;
+            if (inpOffset) inpOffset.value = Math.max(0, Math.min(16, printerSettings.adminOffset ?? 15));
 
             const elWidth = document.getElementById('selectPaperWidthDefault');
             if (elWidth) elWidth.value = printerSettings.paperWidth || '32';
@@ -6477,7 +6730,7 @@
             }
 
             const inp = document.getElementById('inputAdminOffset');
-            if (inp) inp.value = printerSettings.adminOffset || 15;
+            if (inp) inp.value = Math.max(0, Math.min(16, printerSettings.adminOffset ?? 15));
 
             const modal = document.getElementById('modalPrintChoicesBT');
             if (!modal) return;
@@ -6588,17 +6841,23 @@
 
                 showNotification("Mencari printer Bluetooth...", "info");
 
+                if (bleDevice && bleDevice._onGattDisconnected) {
+                    bleDevice.removeEventListener('gattserverdisconnected', bleDevice._onGattDisconnected);
+                }
+
                 bleDevice = await navigator.bluetooth.requestDevice({
                     acceptAllDevices: true,
                     optionalServices: OPTIONAL_SERVICES
                 });
 
-                bleDevice.addEventListener('gattserverdisconnected', function () {
+                const onDisc = function () {
                     bleCharacteristic = null;
                     bleServer = null;
                     updateBleStatusUI(false, '');
                     showNotification('Printer Bluetooth terputus', 'warning-flash');
-                });
+                };
+                bleDevice._onGattDisconnected = onDisc;
+                bleDevice.addEventListener('gattserverdisconnected', onDisc);
 
                 bleServer = await bleDevice.gatt.connect();
                 const services = await bleServer.getPrimaryServices();
@@ -6659,6 +6918,8 @@
                     const slice = uint8Data.slice(offset, offset + chunkSize);
                     if (bleCharacteristic.properties.writeWithoutResponse) {
                         await bleCharacteristic.writeValueWithoutResponse(slice);
+                    } else if (typeof bleCharacteristic.writeValueWithResponse === 'function') {
+                        await bleCharacteristic.writeValueWithResponse(slice);
                     } else {
                         await bleCharacteristic.writeValue(slice);
                     }
@@ -6807,11 +7068,21 @@
                 manualRows.forEach(it => {
                     const leftDetail = '  ' + it.ket;
                     const rightSub = it.total;
-                    const spaceLeft = Math.max(1, w - rightSub.length);
-                    preTotalLines.push(margin + padRightBT(leftDetail, spaceLeft) + rightSub);
+                    if (leftDetail.length + rightSub.length + 1 <= w) {
+                        const spaceLeft = Math.max(1, w - rightSub.length);
+                        preTotalLines.push(margin + padRightBT(leftDetail, spaceLeft) + rightSub);
+                    } else {
+                        preTotalLines.push(margin + leftDetail.slice(0, w));
+                        preTotalLines.push(margin + padLeftBT(rightSub, w));
+                    }
                 });
                 preTotalLines.push(margin + divider);
-                preTotalLines.push(margin + boldOn + padRightBT('Total Kasbon Uang:', Math.max(1, w - subManualText.length)) + subManualText + boldOff);
+                if (('Total Kasbon Uang:').length + subManualText.length + 1 <= w) {
+                    preTotalLines.push(margin + boldOn + padRightBT('Total Kasbon Uang:', Math.max(1, w - subManualText.length)) + subManualText + boldOff);
+                } else {
+                    preTotalLines.push(margin + boldOn + 'Total Kasbon Uang:' + boldOff);
+                    preTotalLines.push(margin + boldOn + padLeftBT(subManualText, w) + boldOff);
+                }
             }
 
             // Ringkasan Pembayaran
@@ -6820,15 +7091,17 @@
             const labelBahan = w >= 48 ? 'Total Ambil Bahan:' : 'Total Bahan:';
             const labelKasbon = w >= 48 ? 'Total Kasbon Uang:' : 'Total Kasbon:';
 
-            if (setoranRows.length > 0) {
-                preTotalLines.push(margin + padRightBT(labelSetoran, Math.max(1, w - totalSetoranText.length)) + totalSetoranText);
-            }
-            if (bahanRows.length > 0) {
-                preTotalLines.push(margin + padRightBT(labelBahan, Math.max(1, w - totalBahanText.length)) + totalBahanText);
-            }
-            if (manualRows.length > 0) {
-                preTotalLines.push(margin + padRightBT(labelKasbon, Math.max(1, w - subManualText.length)) + subManualText);
-            }
+            const pushSummaryLine = (lbl, val) => {
+                if (lbl.length + val.length + 1 <= w) {
+                    preTotalLines.push(margin + padRightBT(lbl, Math.max(1, w - val.length)) + val);
+                } else {
+                    preTotalLines.push(margin + lbl);
+                    preTotalLines.push(margin + padLeftBT(val, w));
+                }
+            };
+            if (setoranRows.length > 0) pushSummaryLine(labelSetoran, totalSetoranText);
+            if (bahanRows.length > 0) pushSummaryLine(labelBahan, totalBahanText);
+            if (manualRows.length > 0) pushSummaryLine(labelKasbon, subManualText);
             preTotalLines.push(margin + divider);
 
             // TOTAL NET PEMBAYARAN - ESC/POS Double Height
@@ -6837,8 +7110,8 @@
             const netLabel = 'TOTAL NET PEMBAYARAN:';
 
             let totalBlock = '';
-            if (w >= 48) {
-                totalBlock = margin + dblHeightOn + padRightBT('TOTAL NET PEMBAYARAN', w - grandTotalText.length) + grandTotalText + dblOff + '\n';
+            if (w >= 48 && ('TOTAL NET PEMBAYARAN').length + grandTotalText.length + 1 <= w) {
+                totalBlock = margin + dblHeightOn + padRightBT('TOTAL NET PEMBAYARAN', Math.max(1, w - grandTotalText.length)) + grandTotalText + dblOff + '\n';
             } else {
                 totalBlock = margin + dblHeightOn + netLabel + '\n' + margin + padLeftBT(grandTotalText, w) + dblOff + '\n';
             }
@@ -7028,7 +7301,12 @@
                 desc.innerText = 'Terjadi kesalahan sistem.';
                 setTimeout(() => {
                     modal.classList.add('opacity-0');
-                    setTimeout(() => modal.classList.add('hidden'), 300);
+                    setTimeout(() => {
+                        modal.classList.add('hidden');
+                        title.innerText = 'Memproses Nota...';
+                        title.classList.remove('text-red-600', 'text-emerald-600');
+                        desc.innerText = 'Meningkatkan resolusi & merender gambar.';
+                    }, 300);
                 }, 2000);
             } finally {
                 areaPrint.setAttribute('style', originalStyle);
@@ -7048,13 +7326,39 @@
             const tgl = document.getElementById('tglTransaksi').value;
             if (!tgl) return showNotification("Tentukan Tanggal Transaksi!", "error");
 
-            const totalSetoran = parseFloat(document.getElementById('summarySetoran').innerText.replace(/[^0-9]/g, '')) || 0;
-            const totalKasbon = Math.abs(parseFloat(document.getElementById('summaryKasbon').innerText.replace(/[^0-9]/g, ''))) || 0;
+            // Pastikan seluruh baris terhitung akurat secara numerik sebelum disimpan
+            kalkulasiSemua();
+
+            let totalSetoran = 0;
+            let totalKasbon = 0;
+            let detailData = [];
+
+            document.querySelectorAll('#containerBarangJadi .row-item').forEach(row => {
+                const barangId = row.querySelector('.item-select').value;
+                const qty = parseFloat(row.dataset.qty) || 0;
+                const harga = Math.round(Number(row.dataset.harga) || 0);
+                const sub = Math.round(harga * qty);
+                if (barangId && qty > 0) {
+                    totalSetoran += sub;
+                    detailData.push({ barang_id: barangId, qty: qty, harga_satuan: harga, subtotal: sub });
+                }
+            });
+
+            document.querySelectorAll('#containerBahanBaku .row-item').forEach(row => {
+                const barangId = row.querySelector('.item-select').value;
+                const qty = parseFloat(row.dataset.qty) || 0;
+                const harga = Math.round(Number(row.dataset.harga) || 0);
+                const sub = Math.round(harga * qty);
+                if (barangId && qty > 0) {
+                    totalKasbon += sub;
+                    detailData.push({ barang_id: barangId, qty: qty, harga_satuan: harga, subtotal: sub });
+                }
+            });
 
             let manualTotal = 0;
             let arrKasbonManual = [];
             document.querySelectorAll('.row-kasbon-manual').forEach(row => {
-                let val = parseFloat(row.querySelector('.nom-manual').value.replace(/[^0-9]/g, '')) || 0;
+                let val = Math.round(Number(row.querySelector('.nom-manual').value.replace(/[^0-9]/g, '')) || 0);
                 let ket = row.querySelector('.ket-manual').value.trim() || 'Kasbon';
                 if (val > 0) {
                     arrKasbonManual.push({ ket: ket, nominal: val });
@@ -7064,18 +7368,6 @@
             const strKasbonManual = JSON.stringify(arrKasbonManual);
 
             const net = totalSetoran - totalKasbon - manualTotal;
-
-            // Kumpulkan detail barang
-            let detailData = [];
-            document.querySelectorAll('.row-item').forEach(row => {
-                const barangId = row.querySelector('.item-select').value;
-                const qty = parseFloat(row.dataset.qty) || 0;
-                const harga = parseFloat(row.querySelector('.harga-input').value.replace(/[^0-9]/g, '')) || 0;
-                const sub = parseFloat(row.dataset.subtotal) || 0;
-                if (barangId && qty > 0) {
-                    detailData.push({ barang_id: barangId, qty: qty, harga_satuan: harga, subtotal: sub });
-                }
-            });
 
             // Validasi: Harus ada minimal 1 data barang atau kasbon
             if (detailData.length === 0 && arrKasbonManual.length === 0) {
@@ -7111,8 +7403,43 @@
 
             try {
                 let trxId;
+                let oldDetailsBackup = [];
+
+                // Cek potensi double-payment untuk draft BARU yang ditarik (belum tertaut pada transaksi edit ini)
+                const newlyPulledBukuIds = currentDraftIds.filter(id => !initialEditDraftIds.includes(String(id)));
+                const newlyPulledKasbonIds = currentKasbonDraftIds.filter(id => !initialEditKasbonDraftIds.includes(String(id)));
+
+                if (newlyPulledBukuIds.length > 0) {
+                    const { data: chkBuku, error: errChkB } = await supabaseClient
+                        .from('buku_harian')
+                        .select('id, is_paid')
+                        .in('id', newlyPulledBukuIds);
+                    if (errChkB) throw errChkB;
+                    if ((chkBuku || []).some(r => r.is_paid === true)) {
+                        throw new Error("Sebagian catatan harian yang ditarik sudah dibayar di sesi/tab lain. Silakan muat ulang draf terlebih dahulu.");
+                    }
+                }
+                if (newlyPulledKasbonIds.length > 0) {
+                    const { data: chkKasbon, error: errChkK } = await supabaseClient
+                        .from('kasbon_harian')
+                        .select('id, is_paid')
+                        .in('id', newlyPulledKasbonIds);
+                    if (errChkK) throw errChkK;
+                    if ((chkKasbon || []).some(r => r.is_paid === true)) {
+                        throw new Error("Sebagian kasbon harian yang ditarik sudah dibayar di sesi/tab lain. Silakan muat ulang draf terlebih dahulu.");
+                    }
+                }
 
                 if (modeEditTrxId) {
+                    trxId = modeEditTrxId;
+                    // Snapshot detail lama agar bisa dipulihkan otomatis jika insert detail baru gagal
+                    const { data: snapDetails, error: errSnap } = await supabaseClient
+                        .from('transaksi_detail')
+                        .select('transaksi_id, barang_id, qty, harga_satuan, subtotal')
+                        .eq('transaksi_id', trxId);
+                    if (errSnap) throw errSnap;
+                    oldDetailsBackup = snapDetails || [];
+
                     const { error: errUpdateTrx } = await supabaseClient.from('transaksi').update({
                         reseller_id: selectedResellerId,
                         tanggal_transaksi: tgl,
@@ -7120,10 +7447,9 @@
                         total_kasbon_bahan: totalKasbon,
                         net_pembayaran: net,
                         detail_kasbon_manual: strKasbonManual
-                    }).eq('id', modeEditTrxId);
+                    }).eq('id', trxId);
                     if (errUpdateTrx) throw errUpdateTrx;
 
-                    trxId = modeEditTrxId;
                     const { error: errDelDetail } = await supabaseClient.from('transaksi_detail').delete().eq('transaksi_id', trxId);
                     if (errDelDetail) throw errDelDetail;
                 } else {
@@ -7142,7 +7468,35 @@
                 if (detailData.length > 0) {
                     const detailWithTrx = detailData.map(d => ({ ...d, transaksi_id: trxId }));
                     const { error: errDetailInsert } = await supabaseClient.from('transaksi_detail').insert(detailWithTrx);
-                    if (errDetailInsert) throw errDetailInsert;
+                    if (errDetailInsert) {
+                        // Rollback otomatis: pulihkan detail lama (Edit) atau hapus header yatim (Baru)
+                        if (isEditMode && oldDetailsBackup.length > 0) {
+                            await supabaseClient.from('transaksi_detail').insert(oldDetailsBackup);
+                        } else if (!isEditMode && trxId) {
+                            await supabaseClient.from('transaksi').delete().eq('id', trxId);
+                        }
+                        throw errDetailInsert;
+                    }
+                }
+
+                // Lepas draft buku_harian / kasbon_harian yang dihapus user selama Mode Edit
+                if (isEditMode) {
+                    const removedBukuIds = initialEditDraftIds.filter(id => !currentDraftIds.map(String).includes(String(id)));
+                    if (removedBukuIds.length > 0) {
+                        const { error: errDetachB } = await supabaseClient.from('buku_harian')
+                            .update({ is_paid: false, transaksi_id: null })
+                            .in('id', removedBukuIds)
+                            .eq('transaksi_id', trxId);
+                        if (errDetachB) console.warn("Detach buku_harian:", errDetachB);
+                    }
+                    const removedKasbonIds = initialEditKasbonDraftIds.filter(id => !currentKasbonDraftIds.map(String).includes(String(id)));
+                    if (removedKasbonIds.length > 0) {
+                        const { error: errDetachK } = await supabaseClient.from('kasbon_harian')
+                            .update({ is_paid: false, transaksi_id: null })
+                            .in('id', removedKasbonIds)
+                            .eq('transaksi_id', trxId);
+                        if (errDetachK) console.warn("Detach kasbon_harian:", errDetachK);
+                    }
                 }
 
                 if (currentDraftIds.length > 0) {
@@ -7170,6 +7524,8 @@
                 modeEditTrxId = null;
                 currentDraftIds = [];
                 currentKasbonDraftIds = [];
+                initialEditDraftIds = [];
+                initialEditKasbonDraftIds = [];
                 const btnGroupEdit = document.getElementById('btnGroupEdit');
                 if (btnGroupEdit) btnGroupEdit.classList.add('hidden');
 
@@ -7253,12 +7609,9 @@
                 const tzOffset = (new Date()).getTimezoneOffset() * 60000;
                 const defaultDate = (new Date(Date.now() - tzOffset)).toISOString().slice(0, 10);
 
-                const dateAkhir = new Date(Date.now() - tzOffset);
-                const dateAwal = new Date(Date.now() - tzOffset);
-                dateAwal.setDate(dateAwal.getDate() - 9);
-
-                document.getElementById('filterTglAwal').value = dateAwal.toISOString().slice(0, 10);
-                document.getElementById('filterTglAkhir').value = dateAkhir.toISOString().slice(0, 10);
+                // Biarkan filter tanggal kosong secara default agar seluruh draf belum lunas & hasil void >9 hari tetap terlihat
+                document.getElementById('filterTglAwal').value = '';
+                document.getElementById('filterTglAkhir').value = '';
 
                 const elStdTgl = document.getElementById('inputTglHarianStandard');
                 if (elStdTgl) elStdTgl.value = defaultDate;
@@ -7271,7 +7624,7 @@
             if (id === 'modalAgen') {
                 const ul = document.getElementById('listModalAgen'); ul.innerHTML = '';
                 masterData.resellers.forEach(r => {
-                    ul.innerHTML += `<li class="flex justify-between items-center p-2.5 text-xs text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition"><span class="font-medium">${r.nama}</span><div class="flex items-center gap-1.5"><button onclick="editAgen('${r.id}', '${r.nama}')" class="p-1 text-blue-500 rounded"><i data-feather="edit-2" class="w-3 h-3"></i></button><button onclick="hapusAgen('${r.id}')" class="p-1.5 text-red-500 rounded"><i data-feather="trash-2" class="w-3 h-3"></i></button></div></li>`;
+                    ul.innerHTML += `<li class="flex justify-between items-center p-2.5 text-xs text-gray-700 dark:text-slate-200 hover:bg-gray-50 dark:hover:bg-slate-700 transition"><span class="font-medium">${escapeHtml(r.nama)}</span><div class="flex items-center gap-1.5"><button onclick="editAgen('${escapeHtml(r.id)}')" class="p-1 text-blue-500 rounded"><i data-feather="edit-2" class="w-3 h-3"></i></button><button onclick="hapusAgen('${escapeHtml(r.id)}')" class="p-1.5 text-red-500 rounded"><i data-feather="trash-2" class="w-3 h-3"></i></button></div></li>`;
                 });
             }
             if (id === 'modalBarang') {
@@ -7348,12 +7701,15 @@
                 selRes.value = currentAnalitikReseller || '';
             }
 
-            // Muat daftar bulan yang tersedia dari transaksi
+            // Muat daftar bulan yang tersedia dari transaksi (terpaginasi agar tidak terpotong di 1.000 baris)
             try {
-                const { data } = await supabaseClient
-                    .from('transaksi')
-                    .select('tanggal_transaksi')
-                    .order('tanggal_transaksi', { ascending: false });
+                const { data } = await fetchAllPaginated(() =>
+                    supabaseClient
+                        .from('transaksi')
+                        .select('tanggal_transaksi')
+                        .order('tanggal_transaksi', { ascending: false })
+                        .order('id', { ascending: false })
+                );
 
                 const monthsSet = new Set();
                 const tzOffset = (new Date()).getTimezoneOffset() * 60000;
@@ -7465,32 +7821,40 @@
             const endOfMonth = `${currentAnalitikBulan}-${String(lastDay).padStart(2, '0')}`;
 
             try {
-                // 1. Query Transaksi Pembayaran
-                let qTrx = supabaseClient.from('transaksi').select('*')
-                    .gte('tanggal_transaksi', startOfMonth)
-                    .lte('tanggal_transaksi', endOfMonth);
-                if (currentAnalitikReseller) qTrx = qTrx.eq('reseller_id', currentAnalitikReseller);
-
-                // 2. Query Buku Harian (Setoran & Pengambilan)
-                let qBuku = supabaseClient.from('buku_harian').select('*')
-                    .gte('tanggal_setor', startOfMonth)
-                    .lte('tanggal_setor', endOfMonth);
-                if (currentAnalitikReseller) qBuku = qBuku.eq('reseller_id', currentAnalitikReseller);
-
-                // 3. Query Kasbon Harian
-                let qKasbon = supabaseClient.from('kasbon_harian').select('*')
-                    .gte('tanggal_pengajuan', startOfMonth)
-                    .lte('tanggal_pengajuan', endOfMonth);
-                if (currentAnalitikReseller) qKasbon = qKasbon.eq('reseller_id', currentAnalitikReseller);
-
-                const [resTrx, resBuku, resKasbon] = await Promise.all([qTrx, qBuku, qKasbon]);
+                // 1-3. Query terpaginasi agar tidak terpotong limit 1.000 baris PostgREST Supabase
+                const [resTrx, resBuku, resKasbon] = await Promise.all([
+                    fetchAllPaginated(() => {
+                        let q = supabaseClient.from('transaksi').select('*')
+                            .gte('tanggal_transaksi', startOfMonth)
+                            .lte('tanggal_transaksi', endOfMonth)
+                            .order('id', { ascending: true });
+                        if (currentAnalitikReseller) q = q.eq('reseller_id', currentAnalitikReseller);
+                        return q;
+                    }),
+                    fetchAllPaginated(() => {
+                        let q = supabaseClient.from('buku_harian').select('*')
+                            .gte('tanggal_setor', startOfMonth)
+                            .lte('tanggal_setor', endOfMonth)
+                            .order('id', { ascending: true });
+                        if (currentAnalitikReseller) q = q.eq('reseller_id', currentAnalitikReseller);
+                        return q;
+                    }),
+                    fetchAllPaginated(() => {
+                        let q = supabaseClient.from('kasbon_harian').select('*')
+                            .gte('tanggal_pengajuan', startOfMonth)
+                            .lte('tanggal_pengajuan', endOfMonth)
+                            .order('id', { ascending: true });
+                        if (currentAnalitikReseller) q = q.eq('reseller_id', currentAnalitikReseller);
+                        return q;
+                    })
+                ]);
 
                 if (resTrx.error) throw resTrx.error;
                 if (resBuku.error) throw resBuku.error;
                 if (resKasbon.error) throw resKasbon.error;
 
                 const dataTrx = resTrx.data || [];
-                const dataBuku = resBuku.data || [];
+                const dataBuku = (resBuku.data || []).filter(b => b.status !== 'pending');
                 const dataKasbon = resKasbon.data || [];
 
                 currentAnalitikDataCache = { trx: dataTrx, buku: dataBuku, kasbon: dataKasbon, lastDay: lastDay };
@@ -7510,14 +7874,16 @@
         function renderAnalitikUI(cache) {
             const { trx, buku, kasbon, lastDay } = cache;
 
-            // 1. Hitung Akumulasi KPI
+            // 1. Hitung Akumulasi KPI (termasuk Potongan Bahan Baku + Kasbon Uang agar balance dengan Net Pembayaran)
             let sumNet = 0;
             let sumSetoran = 0;
             let sumPotongan = 0;
             trx.forEach(t => {
+                const potBahan = Number(t.total_kasbon_bahan) || 0;
+                const potKasbonUang = getTransaksiKasbonManualTotal(t);
                 sumNet += (Number(t.net_pembayaran) || 0);
                 sumSetoran += (Number(t.total_setoran) || 0);
-                sumPotongan += (Number(t.total_kasbon_bahan) || 0);
+                sumPotongan += potBahan + potKasbonUang;
             });
 
             let totalQtyJadi = 0;
@@ -7556,8 +7922,10 @@
                         notaCount: 0
                     };
                 }
+                const potBahan = Number(t.total_kasbon_bahan) || 0;
+                const potKasbonUang = getTransaksiKasbonManualTotal(t);
                 mapResellerPerforma[rId].totalSetoranRp += (Number(t.total_setoran) || 0);
-                mapResellerPerforma[rId].totalPotonganRp += (Number(t.total_kasbon_bahan) || 0);
+                mapResellerPerforma[rId].totalPotonganRp += potBahan + potKasbonUang;
                 mapResellerPerforma[rId].netPembayaranRp += (Number(t.net_pembayaran) || 0);
                 mapResellerPerforma[rId].notaCount += 1;
             });
@@ -7742,9 +8110,9 @@
                 }
             });
 
-            // Ambil dan urutkan hanya tanggal yang memiliki nilai pembayaran > 0
+            // Ambil dan urutkan seluruh tanggal yang memiliki transaksi (termasuk hari dengan net negatif/defisit)
             const activeDates = Object.keys(mapDailyNet)
-                .filter(dateStr => mapDailyNet[dateStr] > 0)
+                .filter(dateStr => mapDailyNet[dateStr] !== 0)
                 .sort();
 
             let daysLabels = [];
@@ -7901,14 +8269,20 @@
             csvContent += `Periode;${formatBulanTahunID(currentAnalitikBulan)}\r\n`;
             csvContent += `Filter Reseller;${currentAnalitikReseller ? (masterData.resellers.find(r => String(r.id) === String(currentAnalitikReseller))?.nama || currentAnalitikReseller) : 'Semua Reseller'}\r\n\r\n`;
 
+            const safeCsvText = (val) => {
+                let s = String(val ?? '').trim();
+                if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+                return `"${s.replace(/"/g, '""')}"`;
+            };
+
             // Ringkasan KPI
             let sumNet = cache.trx.reduce((a, c) => a + (Number(c.net_pembayaran) || 0), 0);
             let sumSetoran = cache.trx.reduce((a, c) => a + (Number(c.total_setoran) || 0), 0);
-            let sumPotongan = cache.trx.reduce((a, c) => a + (Number(c.total_kasbon_bahan) || 0), 0);
+            let sumPotongan = cache.trx.reduce((a, c) => a + (Number(c.total_kasbon_bahan) || 0) + getTransaksiKasbonManualTotal(c), 0);
             csvContent += `RINGKASAN UTAMA\r\n`;
             csvContent += `Total Net Pembayaran;Rp ${sumNet}\r\n`;
             csvContent += `Total Nilai Setoran Kotor;Rp ${sumSetoran}\r\n`;
-            csvContent += `Total Potongan;Rp ${sumPotongan}\r\n`;
+            csvContent += `Total Potongan (Bahan & Kasbon);Rp ${sumPotongan}\r\n`;
             csvContent += `Total Nota Lunas;${cache.trx.length}\r\n\r\n`;
 
             // Rincian Performa Reseller
@@ -7918,13 +8292,13 @@
             performaRows.forEach(row => {
                 const cols = row.querySelectorAll('td');
                 if (cols.length >= 6) {
-                    const rNama = cols[0].innerText.trim();
+                    const rNama = safeCsvText(cols[0].innerText.trim());
                     const rJadi = cols[1].innerText.trim().replace(/\./g, '');
                     const rBahan = cols[2].innerText.trim().replace(/\./g, '');
-                    const rSetor = cols[3].innerText.trim().replace(/[^0-9]/g, '');
-                    const rPotong = cols[4].innerText.trim().replace(/[^0-9]/g, '');
-                    const rNet = cols[5].innerText.trim().replace(/[^0-9]/g, '');
-                    csvContent += `"${rNama}";${rJadi};${rBahan};${rSetor};${rPotong};${rNet}\r\n`;
+                    const rSetor = cols[3].innerText.trim().replace(/[^0-9-]/g, '');
+                    const rPotong = cols[4].innerText.trim().replace(/[^0-9-]/g, '');
+                    const rNet = cols[5].innerText.trim().replace(/[^0-9-]/g, '');
+                    csvContent += `${rNama};${rJadi};${rBahan};${rSetor};${rPotong};${rNet}\r\n`;
                 }
             });
 
@@ -7936,11 +8310,11 @@
                 const cols = row.querySelectorAll('td');
                 if (cols.length >= 5) {
                     const no = cols[0].innerText.trim();
-                    const nama = cols[1].innerText.trim();
+                    const nama = safeCsvText(cols[1].innerText.trim());
                     const qty = cols[2].innerText.trim();
                     const pct = cols[3].innerText.trim();
                     const bruto = cols[4].innerText.trim();
-                    csvContent += `${no};"${nama}";${qty};${pct};${bruto}\r\n`;
+                    csvContent += `${no};${nama};${qty};${pct};${bruto}\r\n`;
                 }
             });
 
@@ -7952,11 +8326,11 @@
                 const cols = row.querySelectorAll('td');
                 if (cols.length >= 5) {
                     const no = cols[0].innerText.trim();
-                    const nama = cols[1].innerText.trim();
+                    const nama = safeCsvText(cols[1].innerText.trim());
                     const qty = cols[2].innerText.trim();
                     const frek = cols[3].innerText.trim();
                     const potongan = cols[4].innerText.trim();
-                    csvContent += `${no};"${nama}";${qty};${frek};${potongan}\r\n`;
+                    csvContent += `${no};${nama};${qty};${frek};${potongan}\r\n`;
                 }
             });
 
@@ -8426,8 +8800,10 @@
                 await tutupLoadingSimpan();
                 isResettingDataTransactions = false;
                 if (btnEksekusi) {
-                    btnEksekusi.disabled = false;
                     btnEksekusi.innerHTML = originalBtnHtml;
+                    // Tetap kunci tombol jika layer keamanan sudah di-reset
+                    const chk = document.getElementById('chkKonfirmasiResetData');
+                    btnEksekusi.disabled = !(chk && chk.checked && isResetLayer1Unlocked);
                     if (window.feather) feather.replace();
                 }
             }
@@ -8442,6 +8818,7 @@
                 const { data, error } = await supabaseClient
                     .from(tableName)
                     .select('*')
+                    .order('id', { ascending: true })
                     .range(from, from + step - 1);
                 if (error) throw error;
                 if (data && data.length > 0) {
@@ -8804,6 +9181,8 @@
                 addRow('bahanBaku');
                 addRow('bahanBaku');
                 addKasbonManual();
+                // Muat daftar draft di latar belakang agar badge "X Draft Catatan Harian" langsung muncul saat memilih reseller
+                fetchListHarian();
             });
         };
     </script>

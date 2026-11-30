@@ -189,7 +189,7 @@
                 <option value="ALL">Semua Divisi</option>
                 <option value="1">Aromanis</option>
                 <option value="2">Simping</option>
-                <option value="3">Goreng</option>
+                <option value="3">Terigu</option>
                 <option value="4">Distribusi</option>
                 <option value="5">Lainnya</option>
             </select>
@@ -228,7 +228,7 @@
                             <option value="">-- Pilih Divisi --</option>
                             <option value="1">Aromanis</option>
                             <option value="2">Simping</option>
-                            <option value="3">Goreng</option>
+                            <option value="3">Terigu</option>
                             <option value="4">Distribusi</option>
                             <option value="5">Lainnya</option>
                         </select>
@@ -334,36 +334,70 @@
     }
 
     // ==========================================
-    // 1. KONFIGURASI SUPABASE
+    // 1. KONFIGURASI SUPABASE (SINKRON DENGAN GAJIAN.html -> sbr-operasional)
     // ==========================================
-    const SUPABASE_URL = 'https://ephcczlqvtihmbowqxdt.supabase.co';
-    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVwaGNjemxxdnRpaG1ib3dxeGR0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODQwOTgxNTMsImV4cCI6MjA5OTY3NDE1M30.Ky9XSDmsqVBrOrWOMJaMY6gzE8Z32eXxZ6cqdACp_2M';
+    const SUPABASE_URL = 'https://tmpspumqdhhzhbtkcdor.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_8hAvfCnr8tis4mESYDAohw_vwhMYK8U';
     const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let allKaryawan = [];
 
-    // Peta Nama Divisi
+    // Peta Nama Divisi (disinkronkan dengan tabel divisi di Supabase)
     const namaDivisi = {
         1: "Aromanis",
         2: "Simping",
-        3: "Goreng",
+        3: "Terigu",
         4: "Distribusi",
         5: "Lainnya"
     };
+
+    function syncDivisiSelects(divisiRows) {
+        if (!Array.isArray(divisiRows) || divisiRows.length === 0) return;
+        const filterSel = document.getElementById('filterDivisi');
+        const formSel = document.getElementById('fDivId');
+        const prevFilter = filterSel.value;
+        const prevForm = formSel.value;
+
+        filterSel.innerHTML = '<option value="ALL">Semua Divisi</option>';
+        formSel.innerHTML = '<option value="">-- Pilih Divisi --</option>';
+
+        divisiRows.forEach(d => {
+            namaDivisi[d.id] = d.nama;
+            const opt1 = document.createElement('option');
+            opt1.value = String(d.id);
+            opt1.textContent = d.nama;
+            filterSel.appendChild(opt1);
+
+            const opt2 = document.createElement('option');
+            opt2.value = String(d.id);
+            opt2.textContent = d.nama;
+            formSel.appendChild(opt2);
+        });
+
+        filterSel.value = prevFilter || 'ALL';
+        formSel.value = prevForm || '';
+    }
 
     // ==========================================
     // 2. FUNGSI LOAD, FILTER, & RENDER DATA
     // ==========================================
     async function loadDataKaryawan() {
-        const { data, error } = await db.from('karyawan').select('*').order('id', { ascending: true });
-        
-        if (error) {
+        const [karRes, divRes] = await Promise.all([
+            db.from('payroll_karyawan').select('*').order('id', { ascending: true }),
+            db.from('divisi').select('id, nama').order('id', { ascending: true })
+        ]);
+
+        if (!divRes.error && divRes.data) {
+            syncDivisiSelects(divRes.data);
+        }
+
+        if (karRes.error) {
             document.getElementById('karyawanList').innerHTML = `<div class="empty-state">Gagal memuat data.</div>`;
             return;
         }
 
-        allKaryawan = data;
-        renderList(allKaryawan);
+        allKaryawan = karRes.data || [];
+        filterKaryawan();
     }
 
     function renderList(data) {
@@ -375,19 +409,34 @@
             return;
         }
 
+        const fragment = document.createDocumentFragment();
         data.forEach(kar => {
             const labelDivisi = namaDivisi[kar.div_id] || '-';
-            const html = `
-                <div class="karyawan-card" onclick='bukaModalForm(${JSON.stringify(kar).replace(/'/g, "&#39;")})'>
-                    <div class="karyawan-info">
-                        <h3>${kar.nama || '-'}</h3>
-                        <p>ID: ${kar.id} | Div: ${labelDivisi}</p>
-                    </div>
-                    <div class="karyawan-action"><i class="fa-solid fa-chevron-right"></i></div>
-                </div>
-            `;
-            container.innerHTML += html;
+            const card = document.createElement('div');
+            card.className = 'karyawan-card';
+            card.addEventListener('click', () => bukaModalForm(kar));
+
+            const info = document.createElement('div');
+            info.className = 'karyawan-info';
+
+            const h3 = document.createElement('h3');
+            h3.textContent = kar.nama || '-';
+
+            const p = document.createElement('p');
+            p.textContent = `ID: ${kar.id} | Div: ${labelDivisi}`;
+
+            info.appendChild(h3);
+            info.appendChild(p);
+
+            const action = document.createElement('div');
+            action.className = 'karyawan-action';
+            action.innerHTML = '<i class="fa-solid fa-chevron-right"></i>';
+
+            card.appendChild(info);
+            card.appendChild(action);
+            fragment.appendChild(card);
         });
+        container.appendChild(fragment);
     }
 
     function filterKaryawan() {
@@ -454,55 +503,74 @@
     async function simpanKaryawan() {
         const id = document.getElementById('formId').value;
         const btnSimpan = document.getElementById('btnSimpan');
-        
+
+        const parseSafeNumber = (elId) => {
+            const raw = document.getElementById(elId).value;
+            const num = Number(raw);
+            return Number.isFinite(num) ? num : 0;
+        };
+
+        const namaTrim = document.getElementById('fNama').value.trim();
+        const divVal = document.getElementById('fDivId').value;
+        const passTrim = document.getElementById('fPassword').value.trim();
+
         const payload = {
-            nama: document.getElementById('fNama').value,
-            div_id: document.getElementById('fDivId').value ? Number(document.getElementById('fDivId').value) : null,
-            password: document.getElementById('fPassword').value || null,
-            tarif_reg: Number(document.getElementById('fTarifReg').value),
-            tarif_lem: Number(document.getElementById('fTarifLem').value),
-            tarif_lem_2: Number(document.getElementById('fTarifLem2').value),
-            tarif_lem_3: Number(document.getElementById('fTarifLem3').value),
-            saldo_tabungan: Number(document.getElementById('fSaldoTabungan').value),
-            saldo_kasbon: Number(document.getElementById('fSaldoKasbon').value),
+            nama: namaTrim,
+            div_id: divVal ? Number(divVal) : null,
+            password: passTrim || null,
+            tarif_reg: parseSafeNumber('fTarifReg'),
+            tarif_lem: parseSafeNumber('fTarifLem'),
+            tarif_lem_2: parseSafeNumber('fTarifLem2'),
+            tarif_lem_3: parseSafeNumber('fTarifLem3'),
+            saldo_tabungan: parseSafeNumber('fSaldoTabungan'),
+            saldo_kasbon: parseSafeNumber('fSaldoKasbon'),
             pot_kas: document.getElementById('fPotKas').checked,
             pot_listrik: document.getElementById('fPotListrik').checked,
         };
 
-        if(!payload.nama) { alert("Nama karyawan wajib diisi!"); return; }
+        if (!payload.nama) { alert("Nama karyawan wajib diisi!"); return; }
+        if (payload.tarif_reg < 0 || payload.tarif_lem < 0 || payload.tarif_lem_2 < 0 || payload.tarif_lem_3 < 0) {
+            alert("Tarif tidak boleh bernilai negatif!");
+            return;
+        }
 
         btnSimpan.innerText = "Proses..."; btnSimpan.disabled = true;
 
         try {
             if (id) {
-                const { error } = await db.from('karyawan').update(payload).eq('id', id);
-                if(error) throw error;
+                const { error } = await db.from('payroll_karyawan').update(payload).eq('id', id);
+                if (error) throw error;
             } else {
-                const { error } = await db.from('karyawan').insert([payload]);
-                if(error) throw error;
+                const { error } = await db.from('payroll_karyawan').insert([payload]);
+                if (error) throw error;
             }
             tutupModalForm();
-            loadDataKaryawan(); 
-        } catch (error) { alert("Gagal menyimpan data: " + error.message); }
-
-        btnSimpan.innerText = "Simpan Data"; btnSimpan.disabled = false;
+            await loadDataKaryawan();
+        } catch (error) {
+            alert("Gagal menyimpan data: " + error.message);
+        } finally {
+            btnSimpan.innerText = "Simpan Data"; btnSimpan.disabled = false;
+        }
     }
 
     async function hapusKaryawan() {
         const id = document.getElementById('formId').value;
-        if(!id) return;
-        if(!confirm("Yakin ingin menghapus karyawan ini?")) return;
+        const nama = document.getElementById('fNama').value.trim();
+        if (!id) return;
+        if (!confirm(`Yakin ingin menghapus karyawan "${nama || id}"?`)) return;
 
         const btnHapus = document.getElementById('btnHapus'); btnHapus.disabled = true;
 
         try {
-            const { error } = await db.from('karyawan').delete().eq('id', id);
-            if(error) throw error;
+            const { error } = await db.from('payroll_karyawan').delete().eq('id', id);
+            if (error) throw error;
             tutupModalForm();
-            loadDataKaryawan();
-        } catch (error) { alert("Gagal menghapus: " + error.message); }
-        
-        btnHapus.disabled = false;
+            await loadDataKaryawan();
+        } catch (error) {
+            alert("Gagal menghapus: " + error.message);
+        } finally {
+            btnHapus.disabled = false;
+        }
     }
 
     window.onload = loadDataKaryawan;
