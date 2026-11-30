@@ -482,6 +482,62 @@
         }
         .seg-btn.active .seg-badge { background: rgba(255, 255, 255, 0.22); color: #fff; }
 
+        /* MONTH PERIOD FILTER BAR */
+        .period-bar {
+            display: flex; align-items: center; gap: 6px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 5px;
+            margin-bottom: 1rem;
+            box-shadow: var(--shadow-soft);
+            transition: border-color 0.2s ease;
+        }
+        .period-bar.filtered {
+            border-color: var(--accent);
+            box-shadow: 0 6px 18px -8px var(--accent-glow);
+        }
+        .period-nav-btn {
+            width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+            border: 1px solid var(--border); background: var(--surface-2);
+            color: var(--text-sub); font-size: 0.78rem;
+            display: flex; align-items: center; justify-content: center;
+            cursor: pointer; transition: all 0.15s ease;
+        }
+        .period-nav-btn:active:not(:disabled) { transform: scale(0.92); background: var(--surface-hover); }
+        .period-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .period-select-wrap {
+            position: relative; flex: 1; min-width: 0; display: flex; align-items: center;
+        }
+        .period-cal-icon {
+            position: absolute; left: 11px; pointer-events: none;
+            color: var(--accent); font-size: 0.85rem;
+        }
+        .period-caret {
+            position: absolute; right: 11px; pointer-events: none;
+            color: var(--text-muted); font-size: 0.68rem;
+        }
+        .period-select {
+            width: 100%; height: 34px;
+            appearance: none; -webkit-appearance: none;
+            padding: 0 28px 0 32px;
+            border-radius: 11px; border: 1px solid transparent;
+            background: var(--surface-2); color: var(--text-main);
+            font-size: 0.79rem; font-weight: 700; outline: none;
+            cursor: pointer; text-overflow: ellipsis;
+        }
+        .period-bar.filtered .period-select {
+            background: var(--accent-soft); color: var(--accent);
+        }
+        .period-reset-btn {
+            flex-shrink: 0; height: 34px; padding: 0 11px;
+            border-radius: 11px; border: none;
+            background: var(--accent); color: #fff;
+            font-size: 0.72rem; font-weight: 700; cursor: pointer;
+            transition: transform 0.15s ease, opacity 0.15s ease;
+        }
+        .period-reset-btn:active { transform: scale(0.94); }
+
         /* SECTION CARD */
         .section-card {
             background: var(--surface);
@@ -986,6 +1042,26 @@
                 </button>
             </div>
 
+            <!-- FILTER PERIODE BULAN (BERLAKU UNTUK TABUNGAN, SLIP GAJI & KASBON) -->
+            <div class="period-bar" id="periodFilterBar">
+                <button type="button" class="period-nav-btn" id="btnPrevMonth" onclick="stepMonthFilter(1)" title="Bulan Sebelumnya">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <div class="period-select-wrap">
+                    <i class="fa-regular fa-calendar-days period-cal-icon"></i>
+                    <select id="monthPeriodSelect" class="period-select" onchange="setMonthFilter(this.value)" aria-label="Filter Periode Bulan">
+                        <option value="ALL">Semua Periode</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down period-caret"></i>
+                </div>
+                <button type="button" class="period-nav-btn" id="btnNextMonth" onclick="stepMonthFilter(-1)" title="Bulan Berikutnya">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+                <button type="button" class="period-reset-btn hidden" id="btnResetMonth" onclick="setMonthFilter('ALL')" title="Tampilkan Semua Periode">
+                    Semua
+                </button>
+            </div>
+
             <!-- SECTION 1: TABUNGAN -->
             <div id="sectionTabungan" class="section-card">
                 <div class="section-head">
@@ -1019,6 +1095,18 @@
                     <span class="section-title">Riwayat Slip Gaji</span>
                     <span class="section-count" id="countGaji">0 periode</span>
                 </div>
+
+                <div class="summary-strip">
+                    <div class="strip-box">
+                        <div class="s-lbl"><i class="fa-solid fa-wallet" style="color:var(--success);"></i> Total Terima Bersih</div>
+                        <div class="s-val masuk" id="sumGajiBersih">Rp 0</div>
+                    </div>
+                    <div class="strip-box">
+                        <div class="s-lbl"><i class="fa-solid fa-scissors" style="color:var(--danger);"></i> Total Potongan</div>
+                        <div class="s-val keluar" id="sumGajiPotongan">Rp 0</div>
+                    </div>
+                </div>
+
                 <div class="tx-list" id="listGaji"></div>
             </div>
 
@@ -1225,6 +1313,8 @@
     let adminFilterMode = 'saldo';     // 'saldo' | 'kasbon' | 'all'
     let pinFilterMode = 'all';         // 'all' | 'set' | 'unset'
     let tabunganFilterMode = 'all';    // 'all' | 'masuk' | 'keluar'
+    let selectedMonthFilter = 'ALL';   // 'ALL' | 'YYYY-MM'
+    let availableMonths = [];          // sorted newest -> oldest
     let isSaldoHidden = localStorage.getItem('sbrHideSaldo') === '1';
     let realtimeChannel = null;
     let realtimeDebounceTimer = null;
@@ -1947,7 +2037,13 @@
             document.getElementById('labelSapaan').innerText = 'Halo,';
         }
 
-        if (!keepTab) switchTab('tabungan');
+        if (!keepTab) {
+            selectedMonthFilter = 'ALL';
+            switchTab('tabungan');
+            document.getElementById('listRiwayat').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
+            document.getElementById('listGaji').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
+            document.getElementById('listKasbon').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
+        }
 
         const divNama = divisiMap[userObj.div_id] || '-';
         document.getElementById('avatarUser').innerText = getInitials(userObj.nama);
@@ -1959,12 +2055,6 @@
         document.getElementById('heroSisaKasbon').innerText = sisaKasbon > 0 ? formatSaldoDisplay(sisaKasbon) : 'Lunas ✓';
         document.getElementById('sumKasbonAktif').innerText = formatRupiah(sisaKasbon);
 
-        if (!keepTab) {
-            document.getElementById('listRiwayat').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
-            document.getElementById('listGaji').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
-            document.getElementById('listKasbon').innerHTML = `<div class="skeleton"></div><div class="skeleton"></div>`;
-        }
-
         // Muat Tabungan, Slip Gaji, dan Kasbon secara paralel
         await Promise.all([
             loadTabunganSection(userObj),
@@ -1972,8 +2062,109 @@
             loadKasbonSection(userObj)
         ]);
 
+        rebuildMonthFilterOptions();
+        renderTabunganList();
+        renderGajiList();
+        renderKasbonList();
+
         updateHideSaldoUI();
         resetBtn();
+    }
+
+    // --- FILTER PERIODE BULAN (BERLAKU UNTUK TABUNGAN, SLIP GAJI & KASBON) ---
+    const NAMA_BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+    function extractMonthKeyFromDate(dateStr) {
+        if (!dateStr) return '';
+        const s = String(dateStr).trim();
+        // Cocokkan format DD-MM-YYYY jika ada
+        const dmy = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+        if (dmy) {
+            return `${dmy[3]}-${String(Number(dmy[2])).padStart(2, '0')}`;
+        }
+        const d = new Date(s);
+        if (isNaN(d.getTime())) return '';
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function extractMonthKeyFromSlip(labelPeriode, createdAt) {
+        if (labelPeriode) {
+            // Ambil tanggal DD-MM-YYYY terakhir dari rentang (mis. "Simping | 21-11-2026 - 27-11-2026")
+            const matches = [...String(labelPeriode).matchAll(/(\d{1,2})-(\d{1,2})-(\d{4})/g)];
+            if (matches.length > 0) {
+                const last = matches[matches.length - 1];
+                return `${last[3]}-${String(Number(last[2])).padStart(2, '0')}`;
+            }
+        }
+        return extractMonthKeyFromDate(createdAt);
+    }
+
+    function formatMonthLabel(ym) {
+        if (!ym || ym === 'ALL') return 'Semua Periode';
+        const parts = String(ym).split('-');
+        if (parts.length !== 2) return ym;
+        const idx = Number(parts[1]) - 1;
+        return `${NAMA_BULAN_ID[idx] || parts[1]} ${parts[0]}`;
+    }
+
+    function rebuildMonthFilterOptions() {
+        const set = new Set();
+        currentTabunganRows.forEach(r => { if (r._monthKey) set.add(r._monthKey); });
+        globalDataSlipGaji.forEach(g => { if (g.monthKey) set.add(g.monthKey); });
+        currentKasbonRows.forEach(k => { if (k._monthKey) set.add(k._monthKey); });
+
+        availableMonths = Array.from(set).sort((a, b) => b.localeCompare(a));
+        if (selectedMonthFilter !== 'ALL' && !set.has(selectedMonthFilter)) {
+            selectedMonthFilter = 'ALL';
+        }
+
+        const sel = document.getElementById('monthPeriodSelect');
+        if (sel) {
+            sel.innerHTML = `<option value="ALL">Semua Periode (${availableMonths.length} Bln)</option>`;
+            availableMonths.forEach(ym => {
+                const opt = document.createElement('option');
+                opt.value = ym;
+                opt.textContent = formatMonthLabel(ym);
+                sel.appendChild(opt);
+            });
+            sel.value = selectedMonthFilter;
+        }
+        updatePeriodControlsUI();
+    }
+
+    function updatePeriodControlsUI() {
+        const bar = document.getElementById('periodFilterBar');
+        const btnPrev = document.getElementById('btnPrevMonth');
+        const btnNext = document.getElementById('btnNextMonth');
+        const btnReset = document.getElementById('btnResetMonth');
+        const sel = document.getElementById('monthPeriodSelect');
+
+        if (sel) sel.value = selectedMonthFilter;
+        const isFiltered = selectedMonthFilter !== 'ALL';
+        if (bar) bar.classList.toggle('filtered', isFiltered);
+        if (btnReset) btnReset.classList.toggle('hidden', !isFiltered);
+
+        const ordered = ['ALL', ...availableMonths];
+        const pos = ordered.indexOf(selectedMonthFilter);
+        if (btnPrev) btnPrev.disabled = availableMonths.length === 0 || pos >= ordered.length - 1;
+        if (btnNext) btnNext.disabled = availableMonths.length === 0 || pos <= 0;
+    }
+
+    function setMonthFilter(ym) {
+        selectedMonthFilter = ym || 'ALL';
+        updatePeriodControlsUI();
+        renderTabunganList();
+        renderGajiList();
+        renderKasbonList();
+    }
+
+    function stepMonthFilter(delta) {
+        const ordered = ['ALL', ...availableMonths];
+        const pos = ordered.indexOf(selectedMonthFilter);
+        const nextPos = pos + delta;
+        if (nextPos >= 0 && nextPos < ordered.length) {
+            setMonthFilter(ordered[nextPos]);
+        }
     }
 
     // --- TAB 1: TABUNGAN ---
@@ -1986,20 +2177,9 @@
                 .order('id', { ascending: false })
         );
 
-        currentTabunganRows = (!error && Array.isArray(riwayat)) ? riwayat : [];
-
-        let totMasuk = 0;
-        let totKeluar = 0;
-        currentTabunganRows.forEach(r => {
-            const nom = Number(r.nominal) || 0;
-            if (String(r.jenis || '').toLowerCase() === 'masuk') totMasuk += nom;
-            else totKeluar += nom;
-        });
-
-        document.getElementById('sumTabMasuk').innerText = formatRupiah(totMasuk);
-        document.getElementById('sumTabKeluar').innerText = formatRupiah(totKeluar);
-        document.getElementById('countTabungan').innerText = `${currentTabunganRows.length} transaksi`;
-        renderTabunganList();
+        currentTabunganRows = (!error && Array.isArray(riwayat))
+            ? riwayat.map(r => ({ ...r, _monthKey: extractMonthKeyFromDate(r.tgl) }))
+            : [];
     }
 
     function setTabunganFilter(mode) {
@@ -2012,16 +2192,35 @@
 
     function renderTabunganList() {
         const container = document.getElementById('listRiwayat');
-        const rows = currentTabunganRows.filter(r => {
+        const byMonth = selectedMonthFilter === 'ALL'
+            ? currentTabunganRows
+            : currentTabunganRows.filter(r => r._monthKey === selectedMonthFilter);
+
+        let totMasuk = 0;
+        let totKeluar = 0;
+        byMonth.forEach(r => {
+            const nom = Number(r.nominal) || 0;
+            if (String(r.jenis || '').toLowerCase() === 'masuk') totMasuk += nom;
+            else totKeluar += nom;
+        });
+
+        document.getElementById('sumTabMasuk').innerText = formatRupiah(totMasuk);
+        document.getElementById('sumTabKeluar').innerText = formatRupiah(totKeluar);
+
+        const rows = byMonth.filter(r => {
             const j = String(r.jenis || '').toLowerCase();
             if (tabunganFilterMode === 'masuk') return j === 'masuk';
             if (tabunganFilterMode === 'keluar') return j !== 'masuk';
             return true;
         });
 
+        document.getElementById('countTabungan').innerText = `${rows.length} transaksi`;
         container.innerHTML = '';
         if (rows.length === 0) {
-            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-piggy-bank"></i><p>Belum ada mutasi tabungan.</p></div>`;
+            const emptyMsg = selectedMonthFilter === 'ALL'
+                ? 'Belum ada mutasi tabungan.'
+                : `Tidak ada mutasi tabungan di ${formatMonthLabel(selectedMonthFilter)}.`;
+            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-piggy-bank"></i><p>${escapeHtml(emptyMsg)}</p></div>`;
             return;
         }
 
@@ -2120,7 +2319,6 @@
     }
 
     async function loadGajiView(userObj) {
-        const container = document.getElementById('listGaji');
         const { data: riwayatGaji, error } = await fetchAllRows(() =>
             db.from('riwayat_gaji')
                 .select('id, div_id, label_periode, detail_json, created_at')
@@ -2128,70 +2326,90 @@
                 .order('id', { ascending: false })
         );
 
-        container.innerHTML = '';
         globalDataSlipGaji = [];
 
-        if (error || !riwayatGaji || riwayatGaji.length === 0) {
-            document.getElementById('countGaji').innerText = '0 periode';
-            document.getElementById('badgeCountGaji').innerText = '0';
+        if (!error && Array.isArray(riwayatGaji)) {
+            riwayatGaji.forEach(row => {
+                let detailArray = row.detail_json;
+                if (typeof detailArray === 'string') {
+                    try { detailArray = JSON.parse(detailArray); } catch (e) { detailArray = []; }
+                }
+                if (!Array.isArray(detailArray)) return;
+
+                const slipSaya = detailArray.find(k => String(k.id) === String(userObj.id));
+                if (!slipSaya) return;
+
+                const parts = row.label_periode ? row.label_periode.split('|') : [];
+                const namaDivisi = parts[0] ? parts[0].trim() : (divisiMap[row.div_id] || 'Gaji');
+                const rentangTanggal = parts[1] ? parts[1].trim() : formatTanggal(row.created_at);
+                const calc = hitungRingkasanSlip(slipSaya, userObj);
+
+                globalDataSlipGaji.push({
+                    idx: globalDataSlipGaji.length,
+                    monthKey: extractMonthKeyFromSlip(row.label_periode, row.created_at),
+                    divisi: namaDivisi,
+                    tanggal: rentangTanggal,
+                    detail: slipSaya,
+                    calc
+                });
+            });
+        }
+
+        if (globalDataSlipGaji.length === 0) {
             document.getElementById('heroGajiTerakhir').innerText = '-';
-            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-receipt"></i><p>Belum ada riwayat slip gaji.</p></div>`;
+        } else {
+            document.getElementById('heroGajiTerakhir').innerText = formatSaldoDisplay(globalDataSlipGaji[0].calc.diterima);
+        }
+    }
+
+    function renderGajiList() {
+        const container = document.getElementById('listGaji');
+        const filtered = selectedMonthFilter === 'ALL'
+            ? globalDataSlipGaji
+            : globalDataSlipGaji.filter(item => item.monthKey === selectedMonthFilter);
+
+        let totBersih = 0;
+        let totPot = 0;
+        filtered.forEach(item => {
+            totBersih += Number(item.calc.diterima) || 0;
+            totPot += Number(item.calc.totalPotongan) || 0;
+        });
+
+        document.getElementById('sumGajiBersih').innerText = formatRupiah(totBersih);
+        document.getElementById('sumGajiPotongan').innerText = formatRupiah(totPot);
+        document.getElementById('countGaji').innerText = `${filtered.length} periode`;
+        document.getElementById('badgeCountGaji').innerText = String(filtered.length);
+
+        container.innerHTML = '';
+        if (filtered.length === 0) {
+            const emptyMsg = selectedMonthFilter === 'ALL'
+                ? 'Belum ada slip gaji untuk akun ini.'
+                : `Tidak ada slip gaji di ${formatMonthLabel(selectedMonthFilter)}.`;
+            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-receipt"></i><p>${escapeHtml(emptyMsg)}</p></div>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        riwayatGaji.forEach(row => {
-            let detailArray = row.detail_json;
-            if (typeof detailArray === 'string') {
-                try { detailArray = JSON.parse(detailArray); } catch (e) { detailArray = []; }
-            }
-            if (!Array.isArray(detailArray)) return;
-
-            const slipSaya = detailArray.find(k => String(k.id) === String(userObj.id));
-            if (!slipSaya) return;
-
-            const parts = row.label_periode ? row.label_periode.split('|') : [];
-            const namaDivisi = parts[0] ? parts[0].trim() : (divisiMap[row.div_id] || 'Gaji');
-            const rentangTanggal = parts[1] ? parts[1].trim() : formatTanggal(row.created_at);
-            const calc = hitungRingkasanSlip(slipSaya, userObj);
-
-            const idx = globalDataSlipGaji.length;
-            globalDataSlipGaji.push({
-                divisi: namaDivisi,
-                tanggal: rentangTanggal,
-                detail: slipSaya,
-                calc
-            });
-
+        filtered.forEach(item => {
             const el = document.createElement('div');
             el.className = 'tx-item tx-clickable';
-            el.addEventListener('click', () => bukaSlipModern(idx));
+            el.addEventListener('click', () => bukaSlipModern(item.idx));
             el.innerHTML = `
                 <div class="tx-left">
                     <div class="tx-icon gaji"><i class="fa-solid fa-money-check-dollar"></i></div>
                     <div class="tx-info">
-                        <h4>Divisi ${escapeHtml(namaDivisi)}</h4>
-                        <p>${escapeHtml(rentangTanggal)}</p>
+                        <h4>Divisi ${escapeHtml(item.divisi)}</h4>
+                        <p>${escapeHtml(item.tanggal)}</p>
                     </div>
                 </div>
                 <div class="tx-right">
-                    <div class="tx-amount ${calc.diterima < 0 ? 'keluar' : 'masuk'}">${formatRupiah(calc.diterima)}</div>
+                    <div class="tx-amount ${item.calc.diterima < 0 ? 'keluar' : 'masuk'}">${formatRupiah(item.calc.diterima)}</div>
                     <div class="tx-sub-tag">Lihat Slip &rsaquo;</div>
                 </div>
             `;
             fragment.appendChild(el);
         });
-
-        document.getElementById('countGaji').innerText = `${globalDataSlipGaji.length} periode`;
-        document.getElementById('badgeCountGaji').innerText = String(globalDataSlipGaji.length);
-
-        if (globalDataSlipGaji.length === 0) {
-            document.getElementById('heroGajiTerakhir').innerText = '-';
-            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-receipt"></i><p>Belum ada slip gaji untuk akun ini.</p></div>`;
-        } else {
-            document.getElementById('heroGajiTerakhir').innerText = formatSaldoDisplay(globalDataSlipGaji[0].calc.diterima);
-            container.appendChild(fragment);
-        }
+        container.appendChild(fragment);
     }
 
     function bukaSlipTerbaru() {
@@ -2351,7 +2569,6 @@
 
     // --- TAB 3: KASBON (SINKRON DENGAN payroll_riwayat_kasbon) ---
     async function loadKasbonSection(userObj) {
-        const container = document.getElementById('listKasbon');
         const { data: rows, error } = await fetchAllRows(() =>
             db.from('payroll_riwayat_kasbon')
                 .select('*')
@@ -2360,25 +2577,38 @@
                 .order('id', { ascending: false })
         );
 
-        currentKasbonRows = (!error && Array.isArray(rows)) ? rows : [];
+        currentKasbonRows = (!error && Array.isArray(rows))
+            ? rows.map(r => ({ ...r, _monthKey: extractMonthKeyFromDate(r.tgl) }))
+            : [];
+    }
+
+    function renderKasbonList() {
+        const container = document.getElementById('listKasbon');
+        const filtered = selectedMonthFilter === 'ALL'
+            ? currentKasbonRows
+            : currentKasbonRows.filter(r => r._monthKey === selectedMonthFilter);
+
         let totBayar = 0;
-        currentKasbonRows.forEach(r => {
+        filtered.forEach(r => {
             if (String(r.jenis || '').toLowerCase() !== 'pinjam') {
                 totBayar += Number(r.nominal) || 0;
             }
         });
 
         document.getElementById('sumKasbonBayar').innerText = formatRupiah(totBayar);
-        document.getElementById('countKasbon').innerText = `${currentKasbonRows.length} catatan`;
+        document.getElementById('countKasbon').innerText = `${filtered.length} catatan`;
         container.innerHTML = '';
 
-        if (currentKasbonRows.length === 0) {
-            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-hand-holding-dollar"></i><p>Belum ada riwayat kasbon.</p></div>`;
+        if (filtered.length === 0) {
+            const emptyMsg = selectedMonthFilter === 'ALL'
+                ? 'Belum ada riwayat kasbon.'
+                : `Tidak ada catatan kasbon di ${formatMonthLabel(selectedMonthFilter)}.`;
+            container.innerHTML = `<div class="empty-box"><i class="fa-solid fa-hand-holding-dollar"></i><p>${escapeHtml(emptyMsg)}</p></div>`;
             return;
         }
 
         const fragment = document.createDocumentFragment();
-        currentKasbonRows.forEach(r => {
+        filtered.forEach(r => {
             const isPinjam = String(r.jenis || '').toLowerCase() === 'pinjam';
             const el = document.createElement('div');
             el.className = 'tx-item';
