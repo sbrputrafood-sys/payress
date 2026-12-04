@@ -1051,6 +1051,64 @@
         </div>
     </div>
 
+    <!-- ==================== MODAL: KONFIRMASI SIMPAN KE RIWAYAT SETELAH CETAK BT ==================== -->
+    <div id="modalConfirmSaveAfterBT" onclick="if(event.target === this) tutupModalConfirmSaveAfterBT()"
+        class="no-print fixed inset-0 z-[135] hidden bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-gray-100 dark:border-slate-700 space-y-4">
+            <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span
+                        class="w-10 h-10 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <i data-feather="check-circle" class="w-5 h-5"></i>
+                    </span>
+                    <div>
+                        <h3 id="confirmSaveBTTitle" class="font-bold text-sm text-gray-900 dark:text-white leading-snug">
+                            Struk Berhasil Dicetak!
+                        </h3>
+                        <p id="confirmSaveBTSubtitle" class="text-[11px] text-gray-500 dark:text-slate-400 mt-0.5">
+                            Simpan nota ini ke Riwayat pembukuan sekarang?
+                        </p>
+                    </div>
+                </div>
+                <button type="button" onclick="tutupModalConfirmSaveAfterBT()"
+                    class="w-7 h-7 rounded-full hover:bg-gray-100 dark:hover:bg-slate-700 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 flex items-center justify-center transition shrink-0">
+                    <i data-feather="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div
+                class="rounded-xl bg-gray-50 dark:bg-slate-900/60 border border-gray-200/80 dark:border-slate-700 p-3 space-y-1.5 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-gray-500 dark:text-slate-400">Reseller</span>
+                    <span id="confirmSaveBTReseller" class="font-bold text-gray-800 dark:text-slate-100 text-right truncate">-</span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-gray-500 dark:text-slate-400">Mode Cetak</span>
+                    <span id="confirmSaveBTMode"
+                        class="font-semibold text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/60 px-2 py-0.5 rounded-md text-[11px]">-</span>
+                </div>
+                <div
+                    class="flex items-center justify-between gap-2 pt-1.5 border-t border-dashed border-gray-200 dark:border-slate-700">
+                    <span class="font-semibold text-gray-600 dark:text-slate-300">Net Pembayaran</span>
+                    <span id="confirmSaveBTNet" class="font-extrabold text-sm text-gray-900 dark:text-white">Rp 0</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+                <button type="button" onclick="tutupModalConfirmSaveAfterBT()"
+                    class="py-2.5 px-3 rounded-xl border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700/70 hover:bg-gray-100 dark:hover:bg-slate-600 text-gray-700 dark:text-slate-200 text-xs font-bold transition">
+                    Nanti Saja
+                </button>
+                <button type="button" id="btnConfirmSaveAfterBT" onclick="konfirmasiSimpanSetelahCetakBT()"
+                    class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition">
+                    <i data-feather="check-circle" class="w-3.5 h-3.5"></i>
+                    <span>Simpan Riwayat</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ==================== MODAL: PENGATURAN BLUETOOTH PRINTER (BLE) ==================== -->
     <div id="modalBluetooth" onclick="if(event.target === this) tutupModalBluetooth()"
         class="no-print fixed inset-0 z-[130] hidden bg-black/60 flex items-center justify-center p-4">
@@ -7145,6 +7203,48 @@
             return combined;
         }
 
+        function bukaModalConfirmSaveAfterBT(modeLabel) {
+            const modal = document.getElementById('modalConfirmSaveAfterBT');
+            if (!modal) return;
+
+            const isEdit = Boolean(modeEditTrxId);
+            const namaEl = document.getElementById('notaNama');
+            const netEl = document.getElementById('notaGrandTotal');
+            const subEl = document.getElementById('confirmSaveBTSubtitle');
+            const btnSave = document.getElementById('btnConfirmSaveAfterBT');
+
+            document.getElementById('confirmSaveBTReseller').innerText = namaEl ? namaEl.innerText.trim() : '-';
+            document.getElementById('confirmSaveBTMode').innerText = modeLabel || 'Bluetooth Thermal';
+            document.getElementById('confirmSaveBTNet').innerText = netEl ? netEl.innerText.trim() : 'Rp 0';
+
+            if (isEdit) {
+                if (subEl) subEl.innerText = 'Simpan perubahan nota ini ke Riwayat sekarang?';
+                if (btnSave) {
+                    btnSave.className = 'py-2.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition';
+                    btnSave.innerHTML = `<i data-feather="save" class="w-3.5 h-3.5"></i><span>Update Riwayat</span>`;
+                }
+            } else {
+                if (subEl) subEl.innerText = 'Simpan nota ini ke Riwayat pembukuan sekarang?';
+                if (btnSave) {
+                    btnSave.className = 'py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition';
+                    btnSave.innerHTML = `<i data-feather="check-circle" class="w-3.5 h-3.5"></i><span>Simpan Riwayat</span>`;
+                }
+            }
+
+            modal.classList.remove('hidden');
+            if (window.feather) feather.replace();
+        }
+
+        function tutupModalConfirmSaveAfterBT() {
+            const modal = document.getElementById('modalConfirmSaveAfterBT');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function konfirmasiSimpanSetelahCetakBT() {
+            tutupModalConfirmSaveAfterBT();
+            simpanTransaksi();
+        }
+
         async function eksekusiCetakBluetooth(modeKey) {
             tutupModalPilihanCetakBT();
 
@@ -7162,6 +7262,17 @@
             if (printed) {
                 const params = resolvePrintModeParams(modeKey);
                 showNotification('Nota berhasil dicetak (' + params.modeLabel + ')!', 'success');
+
+                // Tampilkan modal konfirmasi simpan ke riwayat jika pratinjau masih dalam mode Draft / Edit (belum tersimpan)
+                const btnSimpanPrat = document.getElementById('btnSimpanPratinjau');
+                const canSaveToHistory = !currentViewTrxId
+                    && !isSavingTransaction
+                    && btnSimpanPrat
+                    && btnSimpanPrat.style.display !== 'none'
+                    && !btnSimpanPrat.disabled;
+                if (canSaveToHistory) {
+                    bukaModalConfirmSaveAfterBT(params.modeLabel);
+                }
             }
         }
 
