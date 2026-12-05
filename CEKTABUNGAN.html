@@ -883,10 +883,10 @@
                 <img src="https://raw.githubusercontent.com/sbrputrafood-sys/payress/3e98b9797affc74211878c59439be66c3e99d5bc/sbr_logo.png" alt="SBR Putra Food">
             </div>
             <div class="login-badge">
-                <i class="fa-solid fa-bolt"></i> Sinkron Realtime Payroll
+                <i class="fa-solid fa-bolt"></i> Data Tabungan &amp; Gaji Terkini
             </div>
             <h1 class="login-title">SBR Putra Food</h1>
-            <p class="login-subtitle">Portal Tabungan, Kasbon &amp; Slip Gaji Karyawan</p>
+            <p class="login-subtitle">Cek Tabungan, Kasbon &amp; Slip Gaji</p>
 
             <form id="loginForm" onsubmit="event.preventDefault(); prosesLogin();">
                 <div class="field-wrap">
@@ -907,14 +907,14 @@
                 </div>
 
                 <button id="btnLogin" type="submit" class="btn-primary">
-                    <span>Masuk Portal</span>
+                    <span>Masuk</span>
                     <i class="fa-solid fa-arrow-right"></i>
                 </button>
             </form>
 
             <div class="login-foot">
                 <i class="fa-solid fa-shield-halved"></i>
-                <span>Terhubung langsung dengan SBR Payroll</span>
+                <span>Terhubung otomatis dengan data Gajian SBR</span>
             </div>
         </div>
     </div>
@@ -957,7 +957,7 @@
                         <i class="fa-solid fa-eye" id="eyeIconAdmin"></i>
                     </button>
                 </div>
-                <div class="hero-sub" id="adminSyncTime">Sinkron dengan GAJIAN • Memuat...</div>
+                <div class="hero-sub" id="adminSyncTime">Data Gajian terkini • Memuat...</div>
                 <div class="hero-metrics">
                     <div class="hero-metric-box" onclick="setAdminFilter('kasbon')">
                         <div class="m-label"><i class="fa-solid fa-hand-holding-dollar"></i> Total Kasbon Aktif</div>
@@ -982,7 +982,7 @@
                         <input type="text" id="adminSearchInput" class="search-input" placeholder="Cari nama atau ID..." oninput="renderAdminList()">
                     </div>
                     <select id="adminDivFilter" class="select-mini" onchange="renderAdminList()">
-                        <option value="ALL">Semua Div</option>
+                        <option value="ALL">Semua Divisi</option>
                     </select>
                 </div>
 
@@ -1006,7 +1006,7 @@
                 </button>
                 <div class="user-meta">
                     <div class="greet">Keamanan Akses</div>
-                    <div class="uname">Manajemen PIN Karyawan</div>
+                    <div class="uname">Kelola PIN Karyawan</div>
                 </div>
             </div>
         </div>
@@ -1014,7 +1014,7 @@
         <div class="screen-body fade-in">
             <div class="section-card">
                 <div class="section-head">
-                    <span class="section-title">Daftar PIN Akses</span>
+                    <span class="section-title">PIN Karyawan</span>
                     <span class="section-count" id="pinListCount">0 akun</span>
                 </div>
 
@@ -1132,7 +1132,7 @@
             <!-- SECTION 1: TABUNGAN -->
             <div id="sectionTabungan" class="section-card">
                 <div class="section-head">
-                    <span class="section-title">Mutasi Tabungan</span>
+                    <span class="section-title">Riwayat Tabungan</span>
                     <span class="section-count" id="countTabungan">0 transaksi</span>
                 </div>
 
@@ -1186,7 +1186,7 @@
 
                 <div class="summary-strip">
                     <div class="strip-box">
-                        <div class="s-lbl"><i class="fa-solid fa-circle-exclamation" style="color:var(--danger);"></i> Sisa Utang Aktif</div>
+                        <div class="s-lbl"><i class="fa-solid fa-circle-exclamation" style="color:var(--danger);"></i> Sisa Kasbon</div>
                         <div class="s-val keluar" id="sumKasbonAktif">Rp 0</div>
                     </div>
                     <div class="strip-box">
@@ -1272,8 +1272,8 @@
         <div class="sheet">
             <div class="sheet-handle"></div>
             <div class="slip-head">
-                <div class="brand">SBR SYSTEMS PAYROLL</div>
-                <h2>Slip Gaji Digital</h2>
+                <div class="brand">SBR PUTRA FOOD</div>
+                <h2>Slip Gaji</h2>
             </div>
 
             <div class="slip-meta">
@@ -1314,13 +1314,13 @@
 
             <div class="sheet-btn-row">
                 <button type="button" class="btn-soft" onclick="salinSlipWa()">
-                    <i class="fa-regular fa-copy"></i> Salin Teks
+                    <i class="fa-regular fa-copy"></i> Salin
                 </button>
                 <button type="button" class="btn-soft wa" onclick="kirimSlipWa()">
-                    <i class="fa-brands fa-whatsapp"></i> Bagikan WA
+                    <i class="fa-brands fa-whatsapp"></i> Kirim WA
                 </button>
             </div>
-            <button type="button" class="btn-dark" onclick="tutupSlipModern()">Tutup Pratinjau</button>
+            <button type="button" class="btn-dark" onclick="tutupSlipModern()">Tutup</button>
         </div>
     </div>
 
@@ -1596,7 +1596,7 @@
         if (!error && Array.isArray(data) && data.length > 0) {
             divisiMap = {};
             const sel = document.getElementById('adminDivFilter');
-            if (sel) sel.innerHTML = '<option value="ALL">Semua Div</option>';
+            if (sel) sel.innerHTML = '<option value="ALL">Semua Divisi</option>';
             data.forEach(d => {
                 divisiMap[d.id] = d.nama;
                 if (sel) {
@@ -1733,7 +1733,7 @@
             }
 
             if (candidates.length === 0) {
-                showBottomAlert("Akun Tidak Ditemukan", "ID atau Nama karyawan tidak terdaftar di sistem Payroll.");
+                showBottomAlert("Akun Tidak Ditemukan", "ID atau Nama karyawan tidak terdaftar di sistem Gajian.");
                 resetBtn();
                 return;
             }
@@ -1775,7 +1775,7 @@
                 await loadDashboardView(data, false);
             }
         } catch (err) {
-            showBottomAlert("Kesalahan Koneksi", "Tidak dapat terhubung ke server Supabase. Periksa koneksi internet Anda.");
+            showBottomAlert("Kesalahan Koneksi", "Gagal terhubung ke server. Periksa koneksi internet Anda.");
             console.error(err);
             resetBtn();
         }
@@ -1784,7 +1784,7 @@
     function resetBtn() {
         const btnLogin = document.getElementById('btnLogin');
         btnLogin.disabled = false;
-        btnLogin.innerHTML = `<span>Masuk Portal</span> <i class="fa-solid fa-arrow-right"></i>`;
+        btnLogin.innerHTML = `<span>Masuk</span> <i class="fa-solid fa-arrow-right"></i>`;
     }
 
     function prosesLogout() {
@@ -1836,7 +1836,7 @@
 
         const now = new Date();
         const jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-        document.getElementById('adminSyncTime').innerText = `Sinkron live dengan GAJIAN • Update ${jam}`;
+        document.getElementById('adminSyncTime').innerText = `Data terbaru • Update ${jam}`;
         resetBtn();
     }
 
